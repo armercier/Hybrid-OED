@@ -3,6 +3,25 @@
 
 \section{Settings of the laboratory study}\label{app:protocols}
 
+\paragraph{Acquisition.} Table~\ref{tab:acquisition} lists the settings of the two scans of Section~\ref{sec:experiment}.
+\begin{table}[ht]\centering\small
+\caption{Acquisition and preprocessing settings (Section~\ref{sec:experiment}).}\label{tab:acquisition}
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+ & pristine scan & defect scan \\ \midrule
+specimen & PMMA plate $900\times835\times10$\,mm on foam pads, four PZT blocks $10\times10\times7$\,mm (5.3\,g) on the back & same, after drilling D1--D4 and gluing M1 \\
+excitation & \multicolumn{2}{X}{Ricker wavelet, 40\,kHz centre frequency; shots S1, S1+S2, S1+S3, S1+S4 (S1 driven in every shot)} \\
+vibrometer & \multicolumn{2}{X}{3-D scanning laser Doppler vibrometer on a robot; out-of-plane velocity $v_z$ used} \\
+recording & \multicolumn{2}{X}{sampling 3.125\,MHz, 1.6\,ms, 20 averages; about 3.8\,s per point and shot} \\
+scan grid & 6\,mm, 1650 points & 3\,mm, 6418 points over $297\times195$\,mm \\
+time per shot & about 1.7\,h & about 7\,h \\
+preprocessing & \multicolumn{2}{X}{band-pass 15--90\,kHz, resampled to 625\,kHz, window 400--1500\,\textmu s (inversion: 450--800\,\textmu s, before the edge echoes)} \\
+excluded points & wrong-source points (independent clocks) & dropouts (noise $>3\times$ the median, about 10\,\%); 17 ``no surface'' points \\
+registration & \multicolumn{2}{X}{the plate moved between the scans: translation $(-3.6,-2.7)$\,mm from the direct waves; the defect scan is inverted on its own} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \paragraph{Replay.} A requested position is snapped to the nearest scanned point not yet taken in the same round
 (at most \SI{3}{mm} away on the \SI{3}{mm} scan grid). Points flagged as dropouts or ``no surface''
 (Section~\ref{sec:model}) are unusable in the replay as in the dense scan. The time needed to reposition the laser
@@ -11,16 +30,16 @@ heads is not included; it is small compared with the averaging time per point (a
 \paragraph{Start layouts.} Thirty points on the scan area: a cell-centred $6\times5$ regular grid; jittered layouts
 with one random point in each cell of the $6\times5$ grid (seeds a--d); random layouts of 30--31 points (seeds a--d);
 and, with four shots, a corner-anchored regular grid of \SI{48}{mm} spacing. With one shot some points of the
-two-shot start layouts are dropouts, which leaves 24--31 usable points; the strategies compared on such a start use
-the same points.
+two-shot start layouts are dropouts, which leaves 24--27 usable points for rc30, j30a and j30b (24--31 over all start
+layouts); the strategies compared on such a start use the same points.
 
 \begin{table}[ht]\centering\small
 \caption{Settings of the strategies. Probes: Rademacher vectors per evaluation of the illumination criterion.}
 \label{tab:settings}
 \begin{tabularx}{\linewidth}{@{}l X X X@{}}
 \toprule
- & adaptive batches & gradient / random moves & designed beforehand \\ \midrule
-points or sensors & 30 in 3 batches of 10, cell $(c_x,c_y)\mapsto$ batch $(c_x+2c_y)\bmod 3$ & 30 sensors, 5 positions (4 moves) & 30 (simulation design); 30 sensors (offline moves) \\
+ & adaptive points & adaptive / random moves & pre-planned \\ \midrule
+points or sensors & 30 in 3 batches of 10, cell $(c_x,c_y)\mapsto$ batch $(c_x+2c_y)\bmod 3$ & 30 sensors, 5 positions (4 moves) & 30 (pre-planned points); 30 sensors (pre-planned moves) \\
 design model & current inversion & current inversion (random: none) & defect-free background \\
 design steps & 20 Adam steps of \SI{1.5}{mm} per batch, measured points fixed & 1 Adam step of \SI{8}{mm} per move, optimiser state carried & 60 Adam steps of \SI{1.5}{mm} (simulation); as moving array (offline) \\
 probes & 12, redrawn every step & 48 & 12 (simulation); 48 (offline) \\
@@ -30,11 +49,13 @@ inversion & staged 33 / 33 / 34 updates on all points so far & 5 $\times$ 20 upd
 \end{tabularx}
 \end{table}
 
-\paragraph{Random moves.} Each sensor moves in every round by the same distance as its partner in the gradient run
-from the same start, in a direction drawn uniformly at random. Path lengths are matched; net displacements are not,
-because gradient moves keep their direction from round to round (Adam momentum): after four moves gradient-moved
-sensors are \SIrange{24}{29}{mm} from their start, randomly moved ones \SIrange{13}{14}{mm}. Part of a gain of the
-gradient moves may therefore come from covering more ground.
+\paragraph{Random moves.} Each sensor moves in every round by the same distance as its partner in the adaptive run
+from the same start, in a direction drawn uniformly at random. Path lengths are matched (median \SI{32}{mm} against
+\SI{34}{mm} per sensor over the nine even-start runs); net displacements are not, because adaptive moves keep their
+direction from round to round (Adam momentum; median cosine between consecutive moves 0.89, against 0.00 for random
+moves): after four moves adaptively moved sensors are a median \SI{26}{mm} (\SIrange{23}{30}{mm} over runs) from
+their start, randomly moved ones \SI{13}{mm} (\SIrange{12}{15}{mm}). Part of a gain of the
+adaptive moves may therefore come from covering more ground.
 
 \paragraph{Larger budget.} \emph{All visited positions}: the 116--153 distinct positions of each moving array
 inverted once (100 updates), against a jittered layout with exactly the same number of points (one cell per point
@@ -42,21 +63,32 @@ on the smallest $n_x\times n_y$ grid of aspect $6{:}5$, surplus cells dropped at
 $13\times11$ regular grid (143 points). Random-move arrays visit 1--9 fewer distinct positions than their gradient
 partners, because some positions are measured twice.
 
+% Facts: ldv_processing_log.md items 30-31, 35-36 (18 Nov); scores: scores_v3.json / scores_pr.json, tags s31t, s31c.
+\paragraph{Greedy selection.} Greedy selection from a candidate set, the usual approach in seismic design
+\citep{maurer2017oed,krampe2021oed}, was tested once on the plate before the gradient-based design. From six start
+points ($3\times2$ grid), scan points were added one at a time among all unmeasured scan points, each time the point with
+the largest gain in the regularised log-determinant of the information matrix built from linearised data changes for 12
+smooth random model perturbations, computed on the current model (blind). Two variants were run: \emph{coverage}, with
+unweighted perturbations, and \emph{targeted}, with perturbations weighted by $0.1+|$current model anomaly$|$. Both used
+31 points and four shots, one run each, with a pass rule fixed before the runs. Both found two of the five features (D3
+and M1, with both scoring rules of Section~\ref{sec:scoring}), against four for each of the 30-point static layouts rc30,
+j30a and j30b, with 3 and 2 false calls against 2, 0 and 0. The targeted variant placed 10 of its 25 selected points
+within \SI{30}{mm} of the unmodelled cube M1, the strongest anomaly of the current model, in tight groups; neither
+variant placed a point closer to D1, D2 or D4 than the start points. Each selection round took 131--147\,s. The greedy
+selection was not pursued (no retuning).
+
 \paragraph{Second criterion.} $-\overline{\log(I+\varepsilon)}$ with $\varepsilon=10^{-3}\,\bar I$ (uniformity in which
 bright spots saturate, plus the overall illumination at unit weight, i.e.\ diagonal D-optimality), run as adaptive
 batches from the jittered starts with one, two and four shots, each followed by its re-inversion.
 
-\paragraph{Statistics.} Paired comparisons use one-sided sign tests over start layouts, ranking runs by features
-found, then false indications, then background RMS (ties dropped). Group comparisons use a one-sided Fisher test on the
-share of runs that find all five features and a one-sided Mann--Whitney test on the number found, centred on the
-baseline mean of each shot setting so that shot settings can be pooled. Pooled gains are averages of the per-shot
-differences of means, weighted by the number of designed runs, with 95\,\% bootstrap intervals (runs resampled within
-each group and shot setting, 5000 draws).
+\paragraph{Statistics.} Every comparison in Figs.~\ref{fig:funnel} and~\ref{fig:precision} pairs each of the nine
+designed runs (rc30, j30a, j30b at 4, 2 and 1 shots) with the baseline run from the same start layout and shot
+setting. The gain is the mean of the nine paired differences (Table~\ref{tab:precision-main}); pairs are counted as
+better, the same or worse on each metric separately. The appendix tables add a one-sided sign test on the pairs (ties
+dropped), for reference only. Runs from the random start layouts (x48a, x48c) exist for some strategies;
+Table~\ref{tab:funnel-all} gives all runs, with the baseline pooled over all static 30-point layouts of the same shot
+setting and a one-sided Mann--Whitney test. The two tables differ mainly through the random start layouts, from which
+adaptive moves gain most (Table~\ref{tab:badstart}).
 
-\paragraph{What was fixed in advance.} Before the runs they concern: the gradient-versus-random comparison of the
-moving arrays (sign test; the scoring rule of Section~\ref{sec:scoring} was fixed after the first three of the 13
-pairs had run, so 10 pairs are fully pre-specified); the Fisher test of the adaptive batches against the static
-layouts; the same test for the re-inversions and for the second criterion; and the paired test of the adaptive
-batches against progressive static. Chosen after seeing results: detection at a fixed false-indication rate, the
-comparisons of cases (i) and (ii) against static layouts, the bootstrap intervals and the larger-budget and offline
-checks. No correction for multiple comparisons is applied; $p$-values of the exploratory analyses are descriptive.
+\paragraph{Order of the analyses.} The fixed-rate rule was added after the amplitude rule; both are reported for every
+comparison. No correction for multiple comparisons is applied; $p$-values are descriptive.

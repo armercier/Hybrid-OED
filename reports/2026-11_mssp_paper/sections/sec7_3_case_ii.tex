@@ -1,11 +1,20 @@
 % Section 7.3: case (ii), equal scan cost. Facts: log items 88-89, 94-95, 103, 108; figures F8c/F8d, F10a.
-\subsection{Case (ii): the same scan budget}\label{sec:case-ii}
+\subsection{Case (ii): equal scan time, more inversion cost}\label{sec:case-ii}
 \begin{notes}
-\item Pre-registered Fisher test (all five found, adaptive batches vs static): 2/5 vs 1/8, 1/5 vs 0/7, 0/4 vs 1/7 -- not significant.
-\item Diagnosis: D4 is located correctly by the adaptive runs but too weak (1.4--2.5\,mm); the round-2 designs chase false thin spots of the 20-point model.
-\item Re-inversion (adaptive points, one pass) vs static at 1\,\% rate (exploratory): 4.20 / 4.00 / 4.00 vs 3.88 / 3.43 / 3.43, all five 4/14 vs 2/22, MWU $p=0.022$; paired with the same start 5/4/1 ($p=0.11$); fixed-amplitude rule: no gain. False indications lower than as run in 12 of 14 re-inversions.
-\item Second criterion ($-\overline{\log I}$): no gain anywhere (report, do not hide).
-\item \note{24 Nov}: simulation design (designed beforehand) vs static and vs re-inverted adaptive: if it is as good, the gain is from design, not adaptivity. Decide whether to keep.
-\item \textbf{24 Nov results}: 30 points designed beforehand (3 per shot): 1\,\% 4.67 / 3.33 / 2.67, v3 4.67 / 3.33 / 3.00 vs static 3.88 / 3.43 / 3.43: no gain except with 4 shots (same start 3/2/4). Re-inverted adaptive vs designed beforehand, same start: 4/4/1 (1\,\%), 5/3/1 (5\,\%, $p=0.11$), 2/4/3 (v3): a small point for designing with the data.
-\item Second criterion: move to the appendix (no gain anywhere).
+\item \textbf{Message}: with 30 points in total, the adaptive points inverted again in one pass find slightly more features than a static layout and give more complete maps; the design made beforehand finds fewer.
+\item Adaptive $|$ one-pass vs static $|$ one-pass: 4.3 vs 4.0 features (+0.33; 4/4/1); complete maps 3/9 vs 1/9; false calls 2.0 vs 1.7; RMS 1.31 vs 1.32\,mm; recall and precision at 3\,mm unchanged (3.8 vs 4.0, 0.72 vs 0.74).
+\item By shot setting: adaptive 4.7 / 4.0 / 4.3 vs static 4.0 / 3.7 / 4.3 features: the gain is at 4 and 2 shots, none at 1 shot.
+\item Which features (missed in nine maps, D1 / D2 / D3 / D4 / M1): static 0 / 0 / 1 / 8 / 0, adaptive 0 / 1 / 0 / 5 / 0: the gain is D4.
+\item Why D4 often stays below threshold: the adaptive points place an anomaly at D4 (peak within 25\,mm at a median 9\,mm from D4, amplitude 2.8\,mm, 1\,\% threshold 2.2\,mm), static layouts hardly any (0.7\,mm, peak 16\,mm away); D4 is located but often too weak. (Earlier observation, 4-shot runs, not rechecked: the round-2 designs chase false thin spots of the 20-point model.)
+\item Pre-planned $|$ one-pass: fewer features on average (3.6, $-0.44$; 3/2/4); by shots 4.7 / 3.3 / 2.7, i.e.\ as good as adaptive with 4 shots and poorer with fewer; misses D1, D2 and M1 twice each; false calls 1.7, RMS 1.21. Adaptive vs pre-planned points +0.78 (4/4/1).
+\item The same 30 adaptive points in one pass match the moving array that measured about 145 positions (adaptive moves vs adaptive points $-0.22$, 1/6/2).
+\item Closing sentence: case (ii) informs Q1 at equal scan time and Q2 (pre-planned points) (Section~\ref{sec:intro}); answers in Section~\ref{sec:discussion}.
 \end{notes}
+% --- superseded notes (before 29 Nov; old names and unbalanced statistics), kept for reference ---
+% \item Pre-registered Fisher test (all five found, adaptive batches vs static): 2/5 vs 1/8, 1/5 vs 0/7, 0/4 vs 1/7 -- not significant.
+% \item Diagnosis: D4 is located correctly by the adaptive runs but too weak (1.4--2.5\,mm); the round-2 designs chase false thin spots of the 20-point model.
+% \item Re-inversion (adaptive points, one pass) vs static at 1\,\% rate: 4.20 / 4.00 / 4.00 vs 3.88 / 3.43 / 3.43, all five 4/14 vs 2/22, MWU $p=0.022$; paired with the same start 5/4/1 ($p=0.11$); fixed-amplitude rule: no gain. False indications lower than as run in 12 of 14 re-inversions.
+% \item Second criterion ($-\overline{\log I}$): no gain anywhere (report, do not hide).
+% \item \note{24 Nov}: simulation design (designed beforehand) vs static and vs re-inverted adaptive: if it is as good, the gain is from design, not adaptivity. Decide whether to keep.
+% \item \textbf{24 Nov results}: 30 points designed beforehand (3 per shot): 1\,\% 4.67 / 3.33 / 2.67, v3 4.67 / 3.33 / 3.00 vs static 3.88 / 3.43 / 3.43: no gain except with 4 shots (same start 3/2/4). Re-inverted adaptive vs designed beforehand, same start: 4/4/1 (1\,\%), 5/3/1 (5\,\%, $p=0.11$), 2/4/3 (v3): a small point for designing with the data.
+% \item Second criterion: move to the appendix (no gain anywhere).

@@ -1,16 +1,41 @@
-% Section 5: Plate model, blind calibration and forward check. Facts: log steps 3, blind pipeline, items 65, 67; figure F3.
+% Section 5: Plate model, parametrisation and blind calibration. Short (29 Nov, user): Mindlin motivation + equations,
+% why thickness is the only inversion parameter, calibration in a few numbers.
+% Facts: src/elastic/mindlin.py (equations), src/ldv_pmma/invert_thickness.py (parametrisation, kappa matched to A0 at 40 kHz),
+% ldv_processing_log.md step 3/4 (v1 joint thickness+mass inversion), steps blind pipeline, items 65, 67; figure F3.
+% A0 phase velocity at 40 kHz, 10 mm PMMA (vp 2730, vs 1340 m/s, rho 1180): exact Rayleigh-Lamb 983 m/s;
+% Mindlin kappa = 0.892 (matched at 40 kHz, invert_thickness.py): 983, within 0.1 % over 20-80 kHz.
 \section{Plate model and blind calibration}\label{sec:model}
 \begin{notes}
-\item Mindlin plate, 1\,mm finite-difference grid ($626\times518$), sponge (edges not modelled; window 450--800\,\textmu s ends before the edge echoes), mass-proportional damping (Q at 40\,kHz), vertical point forces, PZT blocks as added mass. Source signatures: one complex filter per frequency and transducer, re-estimated by variable projection.
-\item Pristine calibration: velocity scale 0.995, Q 34.5, misfit 0.041 (0.028 in 450--650\,\textmu s), per-point correlation 0.98.
-\item Blind self-calibration on the defect scan: robust IRLS weights, coordinate search on s, Q, source positions: s 0.990, Q 30; sources within 0.8\,mm of the oracle calibration and 1--5\,mm of the ruler. Down-weighted points sit at D3, M1, D1, D2 from the data alone. Table: s, Q, sources, misfit, correlation.
-\item ``No surface'' points from amplitude (RMS $>1.5\times$ neighbour median): 17 of 6418, excluded.
-\item Forward check (F3): pristine Mindlin 0.028 vs Salvus 3-D 0.037; defect scan: Mindlin pristine 0.082, Mindlin as built 0.076, Salvus as built 0.043, blind Mindlin inversion 0.042. Message: the plate model is adequate for the intact plate; its representation of the through-hole and the glued mass is the main model error.
-\item Mindlin has no S0 (about 1\,\% of the energy): small part of the misfit.
-\item Caveat: the background is calibrated on the full defect scan and used for every layout (same for all strategies, so comparisons are fair).
+\item \textbf{Message}: a 2-D Mindlin plate describes the A0 wave of this plate at a fraction of the cost of a 3-D model, and a thickness map is the one parameter field the data can resolve and an inspection cares about.
+\item \textbf{Why Mindlin}: the measured wave is mainly A0, a flexural wave, so a 2-D plate model suffices and is fast and differentiable (JAX), as the design loop needs. At 40\,kHz the A0 wavelength (25\,mm) is only 2.5 plate thicknesses, so shear deformation and rotary inertia matter; Mindlin's plate theory includes both and, with its shear correction matched to A0 at 40\,kHz, reproduces the exact A0 phase velocity of this plate (983\,m/s) to 0.1\,\% over 20--80\,kHz. A 3-D elastic model (Salvus) serves only as a check (Fig.~\ref{fig:forward}).
+\item \textbf{Equations} (Eq.~\ref{eq:mindlin}, velocity--stress-resultant form): unknown fields $v_z$, rotation rates $\Omega_x,\Omega_y$, moments, shear forces; plate parameters $\rho h$, $\rho h^3/12$, $D=Eh^3/12(1-\nu^2)$, $\kappa G h$. Staggered finite differences, 1\,mm grid ($626\times518$), sponge at the edges (window 450--800\,\textmu s ends before the edge echoes), mass-proportional damping (quality factor $Q$ at 40\,kHz), vertical point forces, PZT blocks as added mass. Source signatures: one complex filter per frequency and transducer, re-estimated by variable projection at every update.
+\item \textbf{Why thickness only}: all four plate parameters follow from the local thickness, $h=h_{\min}+(\SI{10}{mm}-h_{\min})\,e^{m}$, $h_{\min}=1$\,mm (Eq.~\ref{eq:thickness}); the mass follows $\rho h$. A first inversion with thickness and an independent mass map put all four holes into the mass map and left the thickness unchanged: local thinning and added mass both slow A0, so the data hardly separate them. Thickness loss is also the quantity an inspection reports (wall loss, corrosion). Features of another kind -- the through-hole and the glued cube -- have no exact counterpart and appear as stiff plugs; this is the main model error (Sec.~\ref{sec:fullscan}).
+\item \textbf{Blind calibration}, one short paragraph + table: velocity scale $s$, $Q$ and the source positions are fitted on the defect scan itself, with robust weights that down-weight the points the background cannot explain ($s=0.990$, $Q=30$; sources within 0.8\,mm of the calibration on the pristine scan). The down-weighted points cluster at D3, M1, D1 and D2 from the data alone. 17 ``no surface'' points excluded. Detail in an appendix (pristine calibration 0.995 / 34.5 / misfit 0.041).
+\item \textbf{Forward check} (Fig.~\ref{fig:forward}), one sentence: on the intact plate Mindlin fits as well as 3-D (misfit 0.028 vs 0.037); on the defect plate the as-built Mindlin model (0.076) is poorer than 3-D (0.043), and the blind inversion reaches the 3-D level (0.042).
+\item Caveats, one line each: no S0 (about 1\,\% of the energy); the background is calibrated on the full defect scan and used by every strategy (the same for all, so comparisons are fair; a limitation for a real inspection, Sec.~\ref{sec:discussion}).
 \end{notes}
-\begin{figure}[ht]\centering
-\includegraphics[width=\linewidth]{F3_waveforms.pdf}
-\caption{\textbf{Forward-model check.} LDV vs Mindlin vs Salvus 3-D (full plate, free edges, PZT blocks, as-built holes and glued cube), same source-signature fit for every model; misfit over all files and points. Pristine plate: Mindlin 0.028 (calibrated on this scan), Salvus 0.037. Defect plate: Mindlin pristine 0.082, Mindlin as built (thinning, rigid cube) 0.076, Salvus as built 0.043, Mindlin blind inversion 0.042. The plate model is adequate for the intact plate; its representation of the through-hole and the glued mass is the weak point, which the blind inversion compensates with plugs.}\label{fig:forward}
-\end{figure}
+% Draft equations (from src/elastic/mindlin.py).
+\begin{equation}
+\begin{aligned}
+\rho h\,\dot v_z &= \partial_x Q_x+\partial_y Q_y+f, &
+\tfrac{\rho h^3}{12}\,\dot\Omega_x &= \partial_x M_{xx}+\partial_y M_{xy}-Q_x, &
+\tfrac{\rho h^3}{12}\,\dot\Omega_y &= \partial_x M_{xy}+\partial_y M_{yy}-Q_y,\\
+\dot M_{xx} &= D(\partial_x\Omega_x+\nu\,\partial_y\Omega_y), &
+\dot M_{yy} &= D(\nu\,\partial_x\Omega_x+\partial_y\Omega_y), &
+\dot M_{xy} &= \tfrac{1-\nu}{2}D(\partial_y\Omega_x+\partial_x\Omega_y),\\
+\dot Q_x &= \kappa G h\,(\partial_x v_z+\Omega_x), &
+\dot Q_y &= \kappa G h\,(\partial_y v_z+\Omega_y), &
+D &= \frac{E h^3}{12(1-\nu^2)},
+\end{aligned}
+\label{eq:mindlin}
+\end{equation}
+\begin{equation}
+h(\mathbf x)=h_{\min}+(\SI{10}{mm}-h_{\min})\,e^{m(\mathbf x)},\qquad h_{\min}=\SI{1}{mm},
+\label{eq:thickness}
+\end{equation}
+with $m$ on a 3\,mm grid over the scan area, interpolated bilinearly onto the 1\,mm model grid.
 
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{F3_waveforms.pdf}
+\caption{\textbf{Forward-model check.} LDV vs Mindlin vs Salvus 3-D (full plate, free edges, PZT blocks, as-built holes and glued cube), same source-signature fit for every model; misfit over all files and points. Maps: vertical velocity of scan file 1 (source S1 alone) at $t=650$\,\textmu s after the trigger, colour scale symmetric about zero (same for the three maps of a row); outlines: as-built features; diamonds: positions of the traces on the right, where the dotted line marks the snapshot time. Grey cells: points excluded from the misfit, shown blank in every panel (LDV dropouts, about 10\,\% of the defect scan; on the defect plate also the points inside the through-hole D3). Pristine plate: Mindlin 0.028 (calibrated on this scan), Salvus 0.037. Defect plate: Mindlin pristine 0.082, Mindlin as built (thinning, rigid cube) 0.076, Salvus as built 0.043, Mindlin blind inversion 0.042. The plate model is adequate for the intact plate; its representation of the through-hole and the glued mass is the weak point.}\label{fig:forward}
+\end{figure}

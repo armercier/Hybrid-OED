@@ -59,8 +59,7 @@ def main():
     axs[0].set_ylabel("y (mm)")
     cb = fig.colorbar(im, ax=axs, fraction=0.015, pad=0.01, extend="both")
     cb.set_label("thickness h (mm)")
-    fig.text(0.45, -0.02, "solid: as-built features; dotted: 8 mm detection radius; dashed: 20 mm zone (anomalies outside count as false indications)",
-             ha="center", fontsize=7.5, color=MUTED)
+    # line-style legend is in the paper caption (26 Nov)
     OUT.mkdir(exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(OUT / f"F7_fullscans.{ext}", dpi=200, bbox_inches="tight")

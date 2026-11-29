@@ -11,60 +11,78 @@ differ only in where they measure and how they turn their measurements into a ma
 
 The strategies differ in three choices (Fig.~\ref{fig:strategies}).
 \begin{description}
-\item[What is limited.] Either the \emph{scan budget}: 30 points in total, measured at once or in three batches of
+\item[What is limited.] Either the \emph{scan time}: 30 points in total, measured at once or in three batches of
   ten. Or the \emph{number of sensors}: 30 sensors that are moved and measured at five successive positions, which
   amounts to about 145 measured positions. The first mode corresponds to a scan whose cost is the number of points;
   the second to an array with a fixed number of channels that can be repositioned, as in the numerical study.
-\item[Who decides where to measure.] No design (regular, jittered or random layouts, or random moves); a design made
-  \emph{before} measuring, on the defect-free background model; or an \emph{adaptive} design, made between
-  measurements on the model inverted from the data so far, with the illumination criterion of
-  Section~\ref{sec:method}.
-\item[How the map is made.] In \emph{one pass}, with all data at once and 100 updates, as for the dense scan; or
-  \emph{staged}, with the updates interleaved with the measurements. Adaptive designs need the staged form, because
-  each design step uses an intermediate model; the total number of updates is 100 in both cases.
+\item[How the points are chosen.] \emph{Static}: a fixed layout (regular, jittered or random), measured as laid out.
+  \emph{Random}: the sensors are moved in random directions, with the step lengths of the adaptive run.
+  \emph{Pre-planned}: the points are designed before measuring, on the background model; since this model is
+  calibrated on the full defect scan, it is a best case that would not be available before an inspection.
+  \emph{Adaptive}: the points are designed between measurements, on the model inverted from the data so far, with the
+  illumination criterion of Section~\ref{sec:method}.
+\item[How the final map is made.] \emph{One-pass}: all data at once, 100 updates, as for the dense scan.
+  \emph{Staged}: the inversion runs in rounds as the data arrive, the model carried from round to round, 100 updates
+  in total. A moving array inverts in each round only its current 30 positions; batches of points invert all points
+  measured so far. Adaptive designs need the staged form during the scan, because each design step uses an
+  intermediate model; their points can afterwards be inverted again in one pass.
 \end{description}
+A strategy is named by its two choices, point choice $|$ final inversion, for example adaptive $|$ staged.
 
-\begin{figure}[ht]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F11_strategies.pdf}
-\caption{The two acquisition modes, drawn from three runs with four shots. (a) Fixed scan budget: 30 points in three
-batches of ten; the first batch is measured as laid out, the next two are moved by the adaptive design (arrows, from the
-planned to the measured position) on the model inverted from the batches before. (b) Fixed number of sensors: 30
-sensors measured at five successive positions, each step following the illumination gradient on the current model.
-(c) The same sensors and step lengths with random directions. Grey circles: the five features, for orientation only.
-Bottom: sequence of measurements (M, number of points), inversion updates (I) and design steps (D) or random steps
-(rnd).}\label{fig:strategies}
+\caption{\textbf{How points are placed, and what each case holds equal} (runs with four shots). (a) Moving array, case (i): 30 sensors measured at five successive positions, each step along the design direction on the current model (adaptive moves); random moves use the same step lengths in random directions (Fig.~\ref{fig:paths}). (b) Batches of ten, cases (ii) and (iii): the first batch is measured as laid out, the next two are moved by the design (arrows, from the planned to the measured position) on the model inverted from the batches before. Grey circles: the five features, for orientation only. (c) Protocol of each case, designed run vs its baseline: M, points measured; I, inversion updates; D, design step; block widths proportional to points and updates. Right: totals, the larger one in bold. Pre-planned runs compute D before the scan on the background model; random runs replace D by a random step.}\label{fig:strategies}
 \end{figure}
 
-Table~\ref{tab:strategies} places every strategy by the first two choices. Three further runs vary only the third:
-\emph{progressive static} measures the static layouts in the same three batches with the staged inversion of the
-adaptive batches; \emph{re-inversion} inverts the final 30 points of each adaptive run once, like a static layout; and
-\emph{all visited positions} inverts the $\approx$145 positions of each moving array at once and compares them with a
-static layout of the same size. All strategies are run with one, two and four shots from the same start layouts;
-the settings are listed in Appendix~\ref{app:protocols}.
+The results are organised as three comparisons, from the most to the least permissive, each against a baseline that
+shares its budget (Fig.~\ref{fig:strategies}c). Case (i), \emph{equal inversion cost, more scan time}: the moving
+array (adaptive $|$ staged) against static $|$ one-pass, with the same number of sensors and 100 inversion updates on
+both sides, but about five times the scan time. Case (ii), \emph{equal scan time, more inversion cost}: adaptive $|$
+one-pass against static $|$ one-pass, both with 30 points, the adaptive points being inverted again in one pass after
+the staged inversion of the scan. Case (iii), \emph{equal scan time and inversion cost}: adaptive $|$ staged against
+static $|$ staged, the static layout measured in the same three batches with the same staged inversion; this is the
+adaptive design as it is actually run. Each step removes a possible source of advantage. Random moves and the
+pre-planned designs indicate how much of a difference is due to the design direction and how much to adapting to the
+data. Every comparison uses the same three start layouts (rc30, regular; j30a and j30b, jittered) with four, two and
+one shots, i.e.\ nine pairs of runs from the same start layout and shot setting. Further runs of case (i) from three
+random start layouts (x48a, x48b, x48c) test whether a design gets out of a poor start (Section~\ref{sec:case-i}). The
+positions visited by the moving arrays, about 145, inverted in one pass against a static layout of the same size, are
+reported in Appendix~\ref{app:figures}; the settings are listed in Appendix~\ref{app:protocols}.
 
-\begin{table}[ht]\centering\small
-\caption{Strategies of the laboratory study, by what is limited and who places the points. Numbers: runs with four /
-two / one shot.}\label{tab:strategies}
-\begin{tabular}{@{}lll@{}}
-\toprule
- & fixed scan budget (30 points) & fixed number of sensors (30 $\times$ 5 positions) \\ \midrule
-no design            & static layouts \quad 8 / 7 / 7        & random moves \quad 3 / 5 / 5 \\
-designed beforehand  & simulation design \quad 3 / 3 / 3 \note{24 Nov}  & offline moves \quad 3 / 5 / 5 \note{24 Nov} \\
-adaptive             & adaptive batches \quad 5 / 5 / 4      & gradient moves \quad 3 / 5 / 5 \\
-\bottomrule
-\end{tabular}
+Not every point choice is run in every case. Random moves appear in case (i) only. There, the array moves and measures
+about 145 positions, and random moves of the same step lengths separate the effect of moving and measuring more from
+that of the design direction. In cases (ii) and (iii) only 30 points are measured: choosing the second and third
+batches at random gives a static layout of 30 random points, inverted in one pass in case (ii) and in three stages in
+case (iii). The first is the static baseline with a random layout, as the random start layouts x48a--c already provide;
+the second is the static $|$ staged baseline itself, which measures the layout in the same three batches without a
+design. A random control would therefore repeat a baseline. Pre-planned points appear in case (ii) only, as
+pre-planned $|$ one-pass. A pre-planned design is computed before the scan, on the background model, and needs no
+intermediate model; its natural final inversion is a single pass, with the same scan time and the same inversion cost
+as static $|$ one-pass. It thus already meets the budget of case (iii), apart from the design computation done before
+the scan, and a staged inversion would only add the cost of staging, which the method does not require.
+
+% Wording rule (29 Nov, user): no significance language. Wording follows the pairs: none worse = "more, or as many, from every
+% start layout"; mixed favourable = "more on average"; mixed unfavourable = "fewer on average". p-values only in appendix tables.
+\paragraph{Reporting.} Each designed strategy is compared with its baseline on the nine pairs of runs from the same
+start layout and shot setting. The figures show absolute values, the mean of the nine
+runs and the runs themselves; Table~\ref{tab:precision-main} gives the mean paired gains and the number of pairs in
+which the designed strategy is better, the same or worse. With nine pairs per comparison the study is descriptive: a
+result is read from the size of the difference, its consistency over the pairs and the number of complete maps (maps in which all five features are found), not from
+a significance test (sign tests are listed for reference in Appendix~\ref{app:figures}).
+
+Figures~\ref{fig:funnel} and~\ref{fig:precision} and Table~\ref{tab:precision-main} summarise the three cases;
+Sections~\ref{sec:case-i} to~\ref{sec:case-iii} discuss them in turn.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{F10d_bars.pdf}
+\caption{\textbf{Inspection outcome: detection, false calls and distance to the full scan.} Cases, placement modes and baselines as in Fig.~\ref{fig:strategies}; strategies named point choice $|$ final inversion (Sec.~\ref{sec:lab-protocols}); each case shows its own baseline (static $|$ one-pass for (i) and (ii), static $|$ staged for (iii)). Bars: mean over nine runs, the start layouts rc30, j30a and j30b at 4, 2 and 1 shots (value at the foot of or above the bar); markers: the individual runs, by shot setting. (a) Features found (of 5) at a fixed false-indication rate of 1\,\% (Sec.~\ref{sec:scoring}); above the bars, maps in which all five are found. (b) False calls: connected regions with an anomaly $a=|h-\SI{10}{mm}|>3$\,mm inside the scoring area that touch no 20\,mm feature zone (a region reaching into a zone belongs to that feature); one random-moves run with 11 false calls is off the scale (arrow) but included in the mean. (c) RMS difference between the map and the 4-shot full-scan map (Fig.~\ref{fig:fullscans}a) over the scoring area. In (b) and (c) lower is better. At 1 shot the moving arrays of case (i) and their static baseline start from layouts with 24--27 effective points (dropouts in scan file 3), the batch designs of cases (ii) and (iii) from new 30-point layouts; hence the two static $|$ one-pass bars differ. Paired gains and tests: Table~\ref{tab:precision-main}.}\label{fig:funnel}
+\end{figure}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{F10d_bars_pr.pdf}
+\caption{\textbf{Detection metrics: recall and precision} at one amplitude threshold, $a>3$\,mm, for the runs of Fig.~\ref{fig:funnel} (same bars, markers and baselines). (a) Recall, expressed as features found (of 5): features with $a>3$\,mm within 8\,mm of their centre; above the bars, maps in which all five are found at this threshold. (b) Precision: found/(found + false calls), with false calls as in Fig.~\ref{fig:funnel}b; 1 for a map without false calls.}\label{fig:precision}
+\end{figure}
+\begin{table}[!htbp]\centering\small
+\caption{\textbf{Paired gains behind Figs.~\ref{fig:funnel} and~\ref{fig:precision}}: mean difference over the nine same-start pairs, oriented so that positive favours the designed strategy (fewer false calls, smaller RMS to the full scan); in brackets, pairs better/same/worse. Fixed 3\,mm rule and descriptive sign tests: Tables~\ref{tab:funnel} and~\ref{tab:precision} (Appendix~\ref{app:figures}).}\label{tab:precision-main}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\input{tables/T_precision_main}
 \end{table}
-
-The results are organised as three comparisons, from the most to the least permissive. In case (i), gradient moves
-are compared with static layouts: the same number of sensors and the same inversion cost, but five times the scan.
-In case (ii), adaptive batches re-inverted in one pass are compared with static layouts: the same scan cost, with
-one extra inversion allowed. In case (iii), adaptive batches are compared with progressive static: the same scan and
-the same inversion. Each step removes a possible source of advantage. In every case the controls with no design
-(random moves, progressive static) and, where available, the designs made beforehand indicate how much of a
-difference is due to adapting to the data.
-
-Maps are scored with the two rules of Section~\ref{sec:scoring}: a fixed amplitude threshold, and detection at a
-fixed false-indication rate. The comparison of gradient and random moves, and the tests of the adaptive batches
-against static and progressive static layouts, were fixed before the runs they concern; the comparisons of cases (i)
-and (ii) against static layouts and the fixed-rate rule were chosen after seeing results and are reported as
-exploratory (Appendix~\ref{app:protocols}).

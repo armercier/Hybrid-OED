@@ -1,13 +1,19 @@
-% Section 7.5: where the sensors go. Figures F9, F9b, F9c; log items 56, 60, 89.
-\subsection{Where the sensors go}\label{sec:paths}
+% Part of Section 7.3 (case (i)) since 29 Nov: where the sensors go. Figures F9, F9b, F9c; log items 56, 60, 89.
+\paragraph{Where the sensors go.}\label{sec:paths}
 \begin{notes}
-\item Sensor paths over the final maps (F9: 4 shots, j30a start; F9b 2 shots, x48c; F9c 1 shot, j30b): gradient-moved sensors sweep straight lines (cosine between consecutive moves 0.52--0.75), random ones wander (about 0).
-\item The design is not attracted to the unmodelled cube (share of points within 30\,mm of M1 similar to the whole scan).
-\item D4: detection does not follow the distance to the nearest point nor the number of source--receiver paths (log item 89): illumination, not proximity.
-\item Two- and one-shot paths: Figs.~\ref{fig:paths-2} and \ref{fig:paths-1} (Appendix~\ref{app:figures}).
-\item Possibly merge into 7.2 if space is short.
+\item \textbf{Message}: designed moves sweep straight on, towards poorly illuminated regions; they follow illumination, not the features, and are not drawn to the unmodelled cube.
+\item Sensor paths over the final maps: Fig.~\ref{fig:paths} (4 shots, j30a start); Figs.~\ref{fig:paths-2}, \ref{fig:paths-1} (2 shots x48c, 1 shot j30b; Appendix~\ref{app:figures}).
+\item Nine even-start runs per strategy, medians over sensors (range over runs): adaptive moves keep their direction (cosine between consecutive moves 0.89, 0.71--0.95) and end 26\,mm (23--30) from their start; random moves wander (cosine 0.00) and end 13\,mm (12--15) away, at the same path length (32 vs 34\,mm); pre-planned moves are straighter still (0.96, 32\,mm). Same picture from random starts.
+\item Not drawn to the cube M1: 5.0\,\% of the adaptive positions (3.0--8.0\,\%) lie within 30\,mm of M1, as for the scan as a whole (4.9\,\%).
+\item D4: detection does not follow the distance to the nearest point nor the number of source--receiver paths (log item 89, 4-shot runs; not rechecked on the balanced set).
 \end{notes}
-\begin{figure}[ht]\centering
+% --- superseded notes (before 29 Nov; old names and unbalanced statistics), kept for reference ---
+% \item Sensor paths over the final maps (F9: 4 shots, j30a start; F9b 2 shots, x48c; F9c 1 shot, j30b): gradient-moved sensors sweep straight lines (cosine between consecutive moves 0.52--0.75), random ones wander (about 0).
+% \item The design is not attracted to the unmodelled cube (share of points within 30\,mm of M1 similar to the whole scan).
+% \item D4: detection does not follow the distance to the nearest point nor the number of source--receiver paths (log item 89): illumination, not proximity.
+% \item Two- and one-shot paths: Figs.~\ref{fig:paths-2} and \ref{fig:paths-1} (Appendix~\ref{app:figures}).
+% \item Possibly merge into 7.2 if space is short.
+\begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\linewidth]{F9_paths_ad_j30a.pdf}
 \caption{\textbf{Where the sensors go, 4 shots} (best adaptive run, j30a start). (a) full scan, (b) static start, (c) random moves, (d) adaptive design. Adaptive sensors sweep straight lines and find D4; random moves stay near their start.}\label{fig:paths}
 \end{figure}

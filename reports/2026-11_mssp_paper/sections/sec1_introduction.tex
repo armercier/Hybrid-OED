@@ -1,11 +1,26 @@
 % Section 1: Introduction.
 \section{Introduction}\label{sec:intro}
+% Intro bullets (29 Nov), drafted from the discussion key points. Funnel: problem -> existing design -> gap -> this paper
+% -> questions -> outline. Background on the method itself follows the NeurIPS intro (paper/sections/01_introduction.tex).
+% References: references.bib (29 Nov); the workshop paper itself is still missing there.
 \begin{notes}
-\item Motivation: full-field LDV scans of plates give dense guided-wave data but are slow (here 6418 points, about 7\,h per shot); thickness imaging by full-waveform inversion (FWI) needs far fewer points if they are well placed.
-\item Context: optimal experimental design (OED) for sensor placement in NDT/SHM and seismic imaging (greedy / D-, A-optimal selection, Bayesian OED); differentiable and adaptive design; scanning-LDV guided-wave imaging. Reviewer Xw48 (NeurIPS) asked for a comparison with greedy selection: we tried greedy log-det selection on the plate (failed, log items 30, 35--36) -- mention or put in the appendix.
-\item Gap: adaptive, gradient-based sensor design has been shown on synthetic data; whether it helps on real laboratory data, with model error, is open.
-\item This paper (thesis chapter, extension of the NeurIPS workshop paper): (1) the method and its cost (rematerialisation makes the design gradient fit one 11\,GB GPU); (2) a laboratory test on a PMMA plate with blind processing; (3) an honest account of where adaptivity helps: three comparisons from relaxed to strict.
-\item Contributions list to finalise after the results of 24 Nov (case (i) with the random and offline controls; whether simulation design stays).
-\item Outline of the paper (one sentence per section).
-\item Contributions (25 Nov framing): (1) method and cost; (2) blind laboratory test on LDV data with model error; (3) the design places a movable array well (beats static and random), adaptively and without a prior model, matching a best-case advance plan; (4) an honest account from relaxed to strict comparisons, including where uniform coverage is as good.
+\item \textbf{Problem}: guided-wave thickness imaging of plates by full-waveform inversion (FWI)~\citep{zuo2022quantitative}; scanning LDV measures anywhere on the surface without contact, but each point needs averaging, so a dense scan is slow (here about 7\,h per shot for 6418 points)~\citep{Thomsen2024}. Fewer, well-placed points would make FWI-based inspection practical; the same holds for contact sensors or robot-mounted arrays, where channels or positions are costly.
+\item \textbf{Reducing the scan}: sparse or compressive LDV acquisition reconstructs the wavefield from fewer points on fixed random or regular layouts \citep{diianni2015compressive,mesnil2016sparse}; it decides how many points, not where for a given specimen.
+\item \textbf{Designing where to measure}: optimal experimental design (OED) for sensor placement in SHM (effective independence~\citep{kammer1991sensor}, information entropy~\citep{papadimitriou2004optimal}) and in seismic FWI (greedy selection on Gauss--Newton criteria from a candidate survey \citep{maurer2017oed,krampe2021oed,mercier2025combined}). Limits: a discrete candidate set, greedy selection, a prior model of the specimen, and a design made before the measurement.
+\item \textbf{Differentiable, adaptive design}: with a differentiable solver the sensor coordinates become continuous variables and the design can be updated between measurements on the model inverted so far \citep{downing2026bilevel} [workshop paper: add to the bib]. Our workshop paper showed on synthetic data that a stochastic illumination criterion, which needs neither the true model nor extra data, comes close to an oracle (Sec.~\ref{sec:numerical}).
+\item \textbf{Gap}: whether such a design helps on real data, with model error, noise and a specimen the model does not fully describe, and against which baseline. A fair test must say what is held equal: scan time, number of sensors, inversion cost; and must separate the design from simply measuring more.
+\item \textbf{This paper}: the method of the workshop paper taken to a laboratory plate: a PMMA plate with five features, a dense LDV scan replayed so that every strategy draws on the same data, a 2-D Mindlin plate model calibrated blind, and design strategies compared with static layouts under three budgets, from the most to the least permissive.
+\item \textbf{Contributions} (from the discussion key points):
+  (1) a differentiable adaptive design for guided-wave FWI on real LDV data, blind to the features, run on one GPU (rematerialisation: Sec.~\ref{sec:method}, an enabler rather than a contribution);
+  (2) a budget-aware comparison with static layouts: the design finds more features under all three budgets, most with a movable array, less at equal scan and inversion cost (Q1);
+  (3) the sources of the gain separated by controls: measuring more, the design direction (cleaner maps, escape from a poor start), and adapting to the data, which matches a best-case design computed before the scan without needing a model of the plate before the scan (Q2);
+  (4) when it pays and when it does not: few or costly measurements, poor start layouts, features near the detection limit; a dense uniform scan is as good when scanning is cheap (Q3).
+\item Greedy selection (NeurIPS reviewer): in Appendix~\ref{app:protocols} (paragraph ``Greedy selection''); here at most a pointer when the seismic greedy methods are cited.
+\item \textbf{Questions}: the paragraph below (keep).
+\item \textbf{Outline}: one sentence: method (Sec.~\ref{sec:method}), numerical study (Sec.~\ref{sec:numerical}), experiment and model (Secs.~\ref{sec:experiment}, \ref{sec:model}), full-scan inversion and scoring (Sec.~\ref{sec:fullscan}), the three cases (Sec.~\ref{sec:lab-protocols}), discussion and conclusion.
 \end{notes}
+
+The laboratory study is organised around three questions, which Section~\ref{sec:discussion} answers
+(Table~\ref{tab:questions}). Q1: does the design find more features than a static layout, and under which budget, scan
+time or inversion cost? Q2: where does a gain come from: moving the sensors and measuring more, the design direction, or
+adapting the design to the data rather than computing it before the inspection? Q3: when does the design pay off?

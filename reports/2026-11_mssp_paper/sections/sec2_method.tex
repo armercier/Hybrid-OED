@@ -1,20 +1,38 @@
-% Section 2: Method. Source: NeurIPS workshop paper (paper/main.tex), rewritten at journal length.
+% Section 2: Method, general form (any differentiable forward model). Structure and wording follow the NeurIPS workshop
+% paper (paper/main.tex, Sec. 2 and App. A; reviewers found it clear), at journal length. Lab specifics (staged vs one-pass
+% inversion, batches, moving arrays, settings) are NOT here: Sec. 7.1 and Appendix A. Plate model: Sec. 5.
 \section{Differentiable adaptive design}\label{sec:method}
 \begin{notes}
-\item Nested loop (F1): $K$ FWI updates on the current data, then one gradient step on the sensor positions; FWI first in the laboratory protocol (no design before data).
-\item Three design objectives: oracle (needs the true model), waveform misfit (needs data at unmeasured points), stochastic illumination (needs neither). Illumination: $I(\mathbf x)$ = mean over sources and Rademacher probes $\mathbf q$ of $s^2$, $s = J^\top\mathbf q$ (per-source sensitivities), $3\times3$ smoothing; criterion $\mathrm{var}(I/\bar I) - \beta\log\bar I$, $\beta = 0.05$ (Eq.~\ref{eq:illumination}). Move Eq.~(6) of the workshop paper (illumination on the inherited model, constant in $\mathbf p$, low memory) to the main text (reviewer).
-\item Second criterion used in the lab: $-\overline{\log(I+\varepsilon)}$ (define here or in Appendix A).
-\item Positions as continuous variables, receivers sampled bilinearly; gradient through the forward solver by automatic differentiation (JAX).
-\item Rematerialisation, 2--3 sentences, no figure: on the plate (620$\times$520 grid, 4 sources, 12--48 probes) the design gradient through all (source, probe) terms in one graph requested 142\,GB; wrapping each per-source term in a checkpoint (recomputed in the backward pass) brings it to about 3\,GB on one 11\,GB GPU, with identical gradients ($<10^{-5}$ relative). Enabler of the lab design, not a contribution on its own (log items 7, 11, 51).
-\item Adam on positions: first step moves every coordinate by $\pm$lr (sign step) -- state it, it explains the 11.3\,mm first moves.
+\item \textbf{Message}: acquisition design as a nested loop around a differentiable inversion: measure, invert for a few updates, move the sensors along the gradient of a design criterion, measure again. The criterion used in the lab (stochastic illumination) needs neither the true model nor data at unmeasured positions, and its gradient does not pass through the inversion.
+\item \textbf{2.1 Inversion} (as NeurIPS Sec.~2.1, generic): model $\mathbf m$, continuous sensor coordinates $\mathbf p\in\mathbb R^{2N_r}$, forward operator $\mathcal F_{\mathbf p}(\mathbf m)$ sampled at $\mathbf p$ (any differentiable wave solver: 2-D acoustic in Sec.~\ref{sec:numerical}, Mindlin plate in Sec.~\ref{sec:model}); misfit $\mathcal L_{\mathrm{data}}$ (Eq.~\ref{eq:fwi-loss}); $K$ updates per design iteration $t$ (Eq.~\ref{eq:fwi-update}); model carried over, $\mathbf m_0^{t+1}=\mathbf m_K^t$. Inner problem not converged: the design is optimised for a given inversion budget $K$.
+\item \textbf{2.2 Design objectives} (interchangeable, same loop): oracle model error (needs $\mathbf m^\star$; upper benchmark, synthetic only); waveform misfit at the new geometry (needs data where nothing is measured yet, differentiates through all $K$ updates); stochastic illumination (needs neither). Illumination in the main text (reviewer: move it from the appendix): Gauss--Newton diagonal $\mathrm{diag}(J^\top J)$ estimated with Rademacher probes and vector--Jacobian products (Eq.~\ref{eq:illum-estimate}), smoothed, scalarised as Eq.~\ref{eq:illumination} (uniformity + mean, $\beta=0.05$). Derivation (unbiasedness) in an appendix, as in NeurIPS App.~A.
+\item \textbf{2.3 Design update and differentiation paths}: $\mathbf p^{t+1}=\mathcal U_p(\mathbf p^t,\nabla_{\mathbf p}\mathcal L_{\mathrm{design}})$ (Eq.~\ref{eq:design-update}). Oracle and waveform misfit: reverse mode through the unrolled $K$ updates. Illumination: through the forward solver and its VJPs at the current model only, not through the inversion, hence a much smaller graph. Positions continuous, receivers sampled bilinearly; JAX.
+\item Coordinate optimiser Adam: its first step moves every coordinate by $\pm$ the learning rate (sign step); one sentence, it sets the step length of a move (used in Sec.~\ref{sec:lab-protocols}).
+\item Memory (1--2 sentences, general, no numbers): the design gradient sums over sources and probes, each term a full wave simulation; checkpointing each term (rematerialisation: recomputed in the backward pass instead of stored) keeps the memory within one GPU at the cost of extra computation, with identical gradients. An enabler, not a contribution. (Lab numbers, if wanted anywhere: 142\,GB in one graph $\to$ about 3\,GB on one 11\,GB GPU, $<10^{-5}$ relative difference; then in Sec.~\ref{sec:model} or App.~\ref{app:protocols}.)
+\item Not here (moved): staged vs one-pass inversion, batches and moving arrays (Sec.~\ref{sec:lab-protocols}); the second criterion $-\overline{\log(I+\varepsilon)}$, used only in side runs (Appendix~\ref{app:protocols}).
 \end{notes}
-% placeholder so that cross-references resolve while drafting
+% Draft equations (notation of the workshop paper), kept so that cross-references resolve.
+\begin{align}
+\mathcal L_{\mathrm{data}}(\mathbf m;\mathbf p)&=\bigl\|\mathcal F_{\mathbf p}(\mathbf m)-\mathbf d^{\mathrm{obs}}(\mathbf p)\bigr\|_2^2,
+\label{eq:fwi-loss}\\
+\mathbf m_{k+1}^{t}&=\mathcal U_m\!\bigl(\mathbf m_k^{t},\nabla_{\mathbf m}\mathcal L_{\mathrm{data}}(\mathbf m_k^{t};\mathbf p^{t})\bigr),\qquad k=0,\dots,K-1,
+\label{eq:fwi-update}
+\end{align}
 \begin{equation}
-\Phi(\mathbf p) = \mathrm{var}\!\left(\frac{I(\mathbf x;\mathbf p)}{\bar I(\mathbf p)}\right) - \beta \log \bar I(\mathbf p)
-\label{eq:illumination}
+\widehat{\mathbf I}=\frac{1}{S N_q}\sum_{s=1}^{S}\sum_{j=1}^{N_q}\bigl(J_s^\top\mathbf q_{s,j}\bigr)\odot\bigl(J_s^\top\mathbf q_{s,j}\bigr),
+\qquad J_s=\frac{\partial\mathcal F^{(s)}_{\mathbf p}}{\partial\mathbf m}\Big|_{\mathbf m_0^t},\quad
+\mathbf q_{s,j}\in\{\pm1/\sqrt{N_d}\}^{N_d},
+\label{eq:illum-estimate}
 \end{equation}
+\begin{align}
+\mathcal L_{\mathrm{illum}}(\mathbf p)&=\mathrm{Var}\!\left(\frac{\mathbf I}{\bar I}\right)-\beta\log\bar I,
+\label{eq:illumination}\\
+\mathbf p^{t+1}&=\mathcal U_p\!\bigl(\mathbf p^{t},\nabla_{\mathbf p}\mathcal L_{\mathrm{design}}(\mathbf p^{t})\bigr),
+\label{eq:design-update}
+\end{align}
+where $\mathbf I$ is $\widehat{\mathbf I}$ after a $3\times3$ smoothing and $\bar I$ its spatial mean, $S$ the number of sources, $N_q$ the number of probes per source and $N_d$ the number of data samples per source. (Notation: $I$ for illumination, because $h$ is the plate thickness and $D$, $Q$ are plate quantities in Sec.~\ref{sec:model}; the workshop paper used $h$, $D_s$, $Q$.)
 
-\begin{figure}[ht]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F1_loop.pdf}
 \caption{\textbf{Concept.} Nested differentiable design loop (from the workshop paper), recoloured to the paper palette: measure at $\mathbf{p}^t$, $K$ FWI updates, evaluate the design objective, move the receivers along its gradient, measure again.}\label{fig:loop}
 \end{figure}

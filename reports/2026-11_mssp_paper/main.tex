@@ -5,12 +5,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,multirow}
 \usepackage{graphicx}
+\usepackage[section]{placeins}   % keep floats inside their section (\FloatBarrier at each \section)
 % siunitx if installed (thesis template has it); minimal stand-ins otherwise
 \IfFileExists{siunitx.sty}{\usepackage{siunitx}}{%
   \newcommand{\SI}[2]{##1\,##2}\newcommand{\num}[1]{##1}%
   \newcommand{\SIrange}[3]{##1--##2\,##3}}
 \usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
 \usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
 \graphicspath{{figures/}}
 % drafting aids: remove for submission
 \newcommand{\note}[1]{\textcolor{red!70!black}{[#1]}}
@@ -33,11 +35,14 @@
 \section{Sensor design on laser-vibrometer data}\label{sec:lab-design}
 \input{sections/sec7_1_protocols}
 \input{sections/sec7_2_case_i}
+\input{sections/sec7_5_paths}
 \input{sections/sec7_3_case_ii}
 \input{sections/sec7_4_case_iii}
-\input{sections/sec7_5_paths}
 \input{sections/sec8_discussion}
 \input{sections/sec9_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
 
 \appendix
 \input{sections/appA_protocols}

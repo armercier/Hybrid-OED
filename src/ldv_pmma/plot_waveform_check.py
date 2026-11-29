@@ -80,7 +80,6 @@ def main():
             if c == 0:
                 ax.text(-0.06, 0.5, "pristine plate" if r == 0 else "defect plate", transform=ax.transAxes, rotation=90,
                         ha="center", va="center", fontsize=9)
-                ax.text(0.0, -0.08, f"t = {t[it]:.0f} µs after trigger, source S1", transform=ax.transAxes, fontsize=7, color=MUTED, va="top")
             for lab_i, p in zip("abc", pts):
                 ref = (0.0, 0.0) if len(p) == 2 else (defs[p[1]]["x"] - O[0], defs[p[1]]["y"] - O[1])
                 q = np.array(ref) + np.array(p[-1])
@@ -106,8 +105,7 @@ def main():
             if i == 0 and r == 0:
                 ax.legend(fontsize=7, frameon=False, loc="lower right", ncol=1)
         ax.set_xlabel("time after trigger (µs)")
-    fig.text(0.04, 0.955, "vertical velocity, scan file 1 (source S1 alone); colour scale symmetric about zero; diamonds: trace positions; outlines: as-built features",
-             fontsize=8, color=MUTED)
+    # legend text (field, file, snapshot time, colour scale, markers) is in the paper caption (26 Nov)
     OUT.mkdir(exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(OUT / f"F3_waveforms.{ext}", dpi=200, bbox_inches="tight")
