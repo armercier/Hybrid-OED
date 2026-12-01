@@ -1,6 +1,6 @@
 """Paper figure F10c (appendix): precision, recall and RMS to the full scan, for the comparisons of Fig. 7 (F10a).
 
-Per map, inside |u| < 140, |v| < 90 mm (3 mm map), anomaly a = |h - 10 mm|, one threshold tau = 3 mm (the found threshold of
+Per map, inside |u| < 140, |v| < 90 mm (3 mm map), anomaly a = |h - 10 mm|, one threshold tau = 2 mm (main text since 1 Dec, user; was 3 mm, the found threshold of
 the fixed-amplitude rule v3):
   recall      features with a > tau within 8 mm of their centre, out of 5 (= v3 found / 5)
   false       false indications (NDT false calls): connected regions (8-neighbour) of a > tau inside the scoring area that
@@ -10,7 +10,7 @@ the fixed-amplitude rule v3):
   RMS         RMS of h - h_v3 over the whole scoring area, h_v3 = blind 4-shot full scan (best full-scan map)
 Same balanced pairs as F10a (3 starts x 3 shot settings, same-start baseline); gain = designed - baseline (RMS: baseline -
 designed, i.e. positive = closer to the full scan). Pairs better/same/worse, one-sided sign test.
-Robustness: the same table with tau = 2 mm is printed on stdout.
+Robustness: the same table with tau = 3 mm (the former main threshold) is printed on stdout.
 
 Usage:  python src/ldv_pmma/plot_precision.py
 Output: reports/2026-11_mssp_paper/figures/F10c_precision.{pdf,png}, tables/T_precision.tex (appendix, with p),
@@ -35,7 +35,7 @@ from plot_funnel import BAL, COMP, OUT, SH_COL, SH_MK, SHOTS, SHORT, STARTS, TAB
 from score_inversions import INV, PREP, thickness
 
 FEAT = ("D1", "D2", "D3", "D4", "M1")
-TAU, R_FOUND, R_BG = 3.0, 8.0, 20.0
+TAU, R_FOUND, R_BG = 2.0, 8.0, 20.0
 
 
 def pr_scores(tags, tau=TAU, min_cells=1):
@@ -194,20 +194,20 @@ def main():
                                                     f"{'/'.join(map(str, s[m]['pc']))}, p={s[m]['p']:.3f})" for m, _ in METRICS)
               + f"  false {s['nfalse'][0]:.1f} vs {s['nfalse'][1]:.1f}")
     print("full scans:", {t: P[t] for t in ("v3", "s2full", "k1full")})
-    print("bad start, tau = 3 mm:"); badstart(P)
+    print(f"bad start, tau = {TAU:g} mm:"); badstart(P)
     Pm = pr_scores(tags, TAU, 2)
     print("min 2 cells:")
     for lab, row in zip(SHORT, BAL):
         s = row_stats(row, Pm)
         print(f"  {lab:28s} " + "  ".join(f"{m} {s[m]['des']:.2f} vs {s[m]['base']:.2f} ({'/'.join(map(str, s[m]['pc']))}, p={s[m]['p']:.3f})"
                                           for m in ("precision", "false")))
-    P2 = pr_scores(tags, 2.0)
-    print("tau = 2 mm:")
+    P2 = pr_scores(tags, 3.0)
+    print("tau = 3 mm:")
     for lab, row in zip(SHORT, BAL):
         s = row_stats(row, P2)
         print(f"  {lab:28s} " + "  ".join(f"{m} {s[m]['mean']:+.2f} ({'/'.join(map(str, s[m]['pc']))}, p={s[m]['p']:.3f})"
                                           for m in ("recall", "precision", "false")))
-    print("bad start, tau = 2 mm:"); badstart(P2)
+    print("bad start, tau = 3 mm:"); badstart(P2)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ glued cube M1) is treated alike through the anomaly map a = |h - 10 mm|, whateve
 Defects are used for scoring only.
 
 Per run, inside |u| < 140, |v| < 90 mm (3 mm map):
-  found          a > 3 mm somewhere within 8 mm of the feature (count out of 5)
+  found          a > 2 mm somewhere within 8 mm (3 mm until 1 Dec) of the feature (count out of 5)
   loc_err        distance from the feature centre to the peak of a within 25 mm (median over found features)
   false_alarm    (false indications) cells with a > 1 mm farther than 20 mm from every feature (thin and thick alike; 20 mm ~ half an A0 wavelength)
   bg_rms         RMS of h - 10 mm over those same background cells
@@ -22,7 +22,7 @@ import numpy as np
 from score_inversions import INV, PREP, thickness
 
 FEAT = ("D1", "D2", "D3", "D4", "M1")
-R_FOUND, A_FOUND, R_PEAK, R_BG, A_FALSE, R_SPILL = 8.0, 3.0, 25.0, 20.0, 1.0, 60.0
+R_FOUND, A_FOUND, R_PEAK, R_BG, A_FALSE, R_SPILL = 8.0, 2.0, 25.0, 20.0, 1.0, 60.0
 
 
 def spill(a, r, other):

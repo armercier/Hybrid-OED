@@ -2,11 +2,11 @@
 \subsection{Case (ii): equal scan time, more inversion cost}\label{sec:case-ii}
 \begin{notes}
 \item \textbf{Message}: with 30 points in total, the adaptive points inverted again in one pass find slightly more features than a static layout and give more complete maps; the design made beforehand finds fewer.
-\item Adaptive $|$ one-pass vs static $|$ one-pass: 4.3 vs 4.0 features (+0.33; 4/4/1); complete maps 3/9 vs 1/9; false calls 2.0 vs 1.7; RMS 1.31 vs 1.32\,mm; recall and precision at 3\,mm unchanged (3.8 vs 4.0, 0.72 vs 0.74).
+\item Adaptive $|$ one-pass vs static $|$ one-pass: 4.3 vs 4.0 features (+0.33; 4/4/1); complete maps 3/9 vs 1/9; false calls 2.2 vs 1.9; RMS 1.31 vs 1.32\,mm; recall at 2\,mm 4.4 vs 4.2 (2/7/0), precision equal (0.71). At 3\,mm the recall gain reverses (3.8 vs 4.0): the features it adds are weak.
 \item By shot setting: adaptive 4.7 / 4.0 / 4.3 vs static 4.0 / 3.7 / 4.3 features: the gain is at 4 and 2 shots, none at 1 shot.
 \item Which features (missed in nine maps, D1 / D2 / D3 / D4 / M1): static 0 / 0 / 1 / 8 / 0, adaptive 0 / 1 / 0 / 5 / 0: the gain is D4.
 \item Why D4 often stays below threshold: the adaptive points place an anomaly at D4 (peak within 25\,mm at a median 9\,mm from D4, amplitude 2.8\,mm, 1\,\% threshold 2.2\,mm), static layouts hardly any (0.7\,mm, peak 16\,mm away); D4 is located but often too weak. (Earlier observation, 4-shot runs, not rechecked: the round-2 designs chase false thin spots of the 20-point model.)
-\item Pre-planned $|$ one-pass: fewer features on average (3.6, $-0.44$; 3/2/4); by shots 4.7 / 3.3 / 2.7, i.e.\ as good as adaptive with 4 shots and poorer with fewer; misses D1, D2 and M1 twice each; false calls 1.7, RMS 1.21. Adaptive vs pre-planned points +0.78 (4/4/1).
+\item Pre-planned $|$ one-pass: fewer features on average (3.6, $-0.44$; 3/2/4); by shots 4.7 / 3.3 / 2.7, i.e.\ as good as adaptive with 4 shots and poorer with fewer; misses D1, D2 and M1 twice each; false calls 2.2, RMS 1.21. Adaptive vs pre-planned points +0.78 (4/4/1).
 \item The same 30 adaptive points in one pass match the moving array that measured about 145 positions (adaptive moves vs adaptive points $-0.22$, 1/6/2).
 \item Closing sentence: case (ii) informs Q1 at equal scan time and Q2 (pre-planned points) (Section~\ref{sec:intro}); answers in Section~\ref{sec:discussion}.
 \end{notes}

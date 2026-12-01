@@ -147,7 +147,7 @@ def table(rows, st):
     f = lambda x: f"{x:+.2f}".replace("-", "$-$")
     fp = lambda x: "$<$0.001" if x < 0.001 else f"{x:.3f}" if x < 0.01 else f"{x:.2f}"
     L = [r"\begin{tabular}{@{}lr rrrr rrrr@{}}", r"\toprule",
-         r" & & \multicolumn{4}{c}{1\,\% false-indication rate} & \multicolumn{4}{c}{fixed 3\,mm amplitude}\\",
+         r" & & \multicolumn{4}{c}{1\,\% false-indication rate} & \multicolumn{4}{c}{fixed 2\,mm amplitude}\\",
          r"\cmidrule(lr){3-6}\cmidrule(l){7-10}",
          r"comparison & $n$ & gain & all five & $p$ & paired & gain & all five & $p$ & paired\\", r"\midrule"]
     for (lab, case, col, des, base), s, short in zip(rows, st, SHORT):
@@ -208,7 +208,7 @@ def btable(st, idx, fname, head=r"1\,\% false-indication rate (Fig.~\ref{fig:fun
     f = lambda x: f"{x:+.2f}".replace("-", "$-$")
     fp = lambda x: "$<$0.001" if x < 0.001 else f"{x:.3f}" if x < 0.01 else f"{x:.2f}"
     L = [r"\begin{tabular}{@{}lr rrrr rrrr@{}}", r"\toprule",
-         r" & & \multicolumn{4}{c}{" + head + r"} & \multicolumn{4}{c}{fixed 3\,mm amplitude}\\",
+         r" & & \multicolumn{4}{c}{" + head + r"} & \multicolumn{4}{c}{fixed 2\,mm amplitude}\\",
          r"\cmidrule(lr){3-6}\cmidrule(l){7-10}",
          r"comparison & $n$ & gain & all 5 found & pairs & $p$ & gain & all 5 found & pairs & $p$\\", r"\midrule"]
     for i in idx:
@@ -282,12 +282,12 @@ def forest(cache, geo, O):
 def badstart(cache, geo, O):
     """Case (i) by start type: regular/jittered starts (rc30, j30a, j30b) vs random starts (x48a-c), static start ->
     adaptive / random / pre-planned moves; adaptive vs random: same-start pairs and sign test. One table per rule:
-    T_badstart.tex (1 % false-indication rate, main text), T_badstart_3mm.tex (fixed 3 mm amplitude, appendix)."""
+    T_badstart.tex (1 % false-indication rate, main text), T_badstart_2mm.tex (fixed 2 mm amplitude, appendix)."""
     from scipy.stats import binomtest
     sc = lambda t, r: scores([t], cache, geo, O)[0, r] if done(t) else np.nan
     groups = [("regular / jittered", ("rc30", "j30a", "j30b")), ("random", ("x48a", "x48b", "x48c"))]
     names = [TEX(n) for n in ("static | one-pass", "adaptive | staged", "random | staged", "pre-planned | staged")]
-    for r, fname in ((0, "T_badstart_full.tex"), (1, "T_badstart_3mm.tex")):
+    for r, fname in ((0, "T_badstart_full.tex"), (1, "T_badstart_2mm.tex")):
         cols = []
         for gname, starts in groups:
             A = np.array([[sc(t, r) for t in (ST_MV[k].format(s=s), f"{MVP[k][0]}_{s}", f"{MVP[k][1]}_{s}", f"{MVP[k][2]}_{s}")]
@@ -348,7 +348,7 @@ def headtohead(cache, geo, O):
             ("Q2", "adaptive vs pre-planned points, one-pass", ri, lambda k, s: SIMT[k][s], E3)]
     f = lambda x: f"{x:+.2f}".replace("-", "$-$")
     L = [r"\begin{tabular}{@{}llr rrr rrr@{}}", r"\toprule",
-         r" & & & \multicolumn{3}{c}{1\,\% false-indication rate} & \multicolumn{3}{c}{fixed 3\,mm amplitude}\\",
+         r" & & & \multicolumn{3}{c}{1\,\% false-indication rate} & \multicolumn{3}{c}{fixed 2\,mm amplitude}\\",
          r"\cmidrule(lr){4-6}\cmidrule(l){7-9}",
          r" & comparison & $n$ & diff. & pairs & $p$ & diff. & pairs & $p$\\", r"\midrule"]
     last = None

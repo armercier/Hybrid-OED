@@ -4,7 +4,7 @@ Bars: mean over the nine runs of each strategy (3 start layouts rc30, j30a, j30b
 case shows its own baseline (static | one-pass for (i) and (ii), static | staged for (iii)). Dots: the individual runs,
 marker = shot setting, stacked when equal. Same runs and pairs as F10a / F10c (BAL rows of plot_funnel).
 Panels: (a) features found at a 1 % false-indication rate (of 5; numbers above the bars: maps with all five found);
-(b) false indications at the 3 mm threshold: false calls, i.e. connected regions of a > 3 mm touching no 20 mm feature
+(b) false indications at the 2 mm threshold (3 mm until 1 Dec): false calls, i.e. connected regions of a > 2 mm touching no 20 mm feature
 zone (plot_precision.pr_scores); (c) RMS difference to the 4-shot full scan (mm). Variant "pr": recall and precision.
 
 Usage:  python src/ldv_pmma/plot_bars.py     (run plot_precision.py first: reads scores_pr.json)
@@ -43,12 +43,12 @@ def main():
     S3 = json.loads((INV / "scores_v3.json").read_text())
     cache = {}
     METRICS = [("features found (of 5)\n1 % false-indication rate", lambda t: scores([t], cache, geo, O)[0, 0], (0, 5.6)),
-               ("false indications\n(false calls, 3 mm threshold)", lambda t: P[t]["false"], (0, 7.8)),
+               ("false indications\n(false calls, 2 mm threshold)", lambda t: P[t]["false"], (0, 7.8)),
                ("RMS to full scan (mm)", lambda t: P[t]["rms"], None)]
     import sys
     name = "F10d_bars"
-    if "pr" in sys.argv[1:]:                                # variant: recall and precision (3 mm threshold) only
-        METRICS = [("recall (of 5 features)\n3 mm threshold", lambda t: 5 * P[t]["recall"], (0, 5.6)),
+    if "pr" in sys.argv[1:]:                                # variant: recall and precision (2 mm threshold) only
+        METRICS = [("recall (of 5 features)\n2 mm threshold", lambda t: 5 * P[t]["recall"], (0, 5.6)),
                    ("precision\nfound / (found + false calls)", lambda t: P[t]["precision"], (0, 1.12))]
         name = "F10d_bars_pr"
     fig, axs = plt.subplots(len(METRICS), 1, figsize=(8.6, 2.4 * len(METRICS) + 0.6), sharex=True, layout="constrained")

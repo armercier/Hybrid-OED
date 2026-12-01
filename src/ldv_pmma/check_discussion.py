@@ -19,6 +19,7 @@ from plot_funnel import SHOTS, SIMT, ST_B, STARTS, ada, prog
 from score_inversions import INV, PREP, thickness
 
 FEAT = ("D1", "D2", "D3", "D4", "M1")
+TAU = 2.0                                  # false-call threshold (mm), as plot_precision.TAU (3 mm until 1 Dec)
 geo = json.loads((PREP / "geometry.json").read_text())["scatter"]["defects"]
 R = np.load(PREP / "scatter.npz")["R"]
 O = 0.5 * (R.min(0) + R.max(0))
@@ -40,7 +41,7 @@ def check1():
         rmin = r.min(0)
         dp = np.min(np.hypot(X[..., None] - P[:, 0], Y[..., None] - P[:, 1]), -1)
         bg = inner & (rmin > 20)
-        lab, n = ndimage.label((a > 3) & inner, structure=np.ones((3, 3)))
+        lab, n = ndimage.label((a > TAU) & inner, structure=np.ones((3, 3)))
         fc = [dp[lab == i].mean() for i in range(1, n + 1) if not (rmin[lab == i] <= 20).any()]
         nn = np.sort(np.hypot(*(P[:, None] - P[None]).transpose(2, 0, 1)), 1)[:, 1]
         return dict(gap=dp[bg].mean(), gap95=np.percentile(dp[bg], 95), nn=np.median(nn), fc=fc, bg=dp[bg])

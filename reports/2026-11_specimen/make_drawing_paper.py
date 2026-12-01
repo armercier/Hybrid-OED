@@ -1,6 +1,8 @@
 """Paper figure F4: the PMMA specimen. (a) drawing of the front face (LDV side), oslo palette; (b) photo of the plate
 (LDV_photos/IMG_6330, top-down through the transparent plate) resampled into the same x, y frame by a homography fitted
-on 9 control points (D1-D4, M1, S1-S4; residuals <= 2 mm), annotated. No titles.
+on 9 control points (D1-D4, M1, S1-S4; residuals <= 2 mm), annotated; (c) laboratory setup photo (LDV_photos/IMG_6341),
+labels and illustrative laser beams drawn here as vector text/lines, placed as in the hand-edited
+figures/source/A2_setup_editable_modified.pptx. No titles.
 Positions from the scan centre O (as built; same constants as make_drawing_pmma_final.py, which stays the full
 appendix drawing). PZT sources are 10 x 10 x 7 mm blocks on the back face. Items on the back face are drawn dashed.
 
@@ -36,6 +38,15 @@ PHOTO = REPO / "reports" / "2026-11_mssp_paper" / "LDV_photos" / "jpg" / "IMG_63
 PIX = {"M1": (1169, 1566), "D2": (1917, 1646), "D3": (1433, 2136), "D1": (1843, 2692), "D4": (1143, 2726),
        "S2": (1631, 513), "S1": (348, 2107), "S4": (1385, 3610), "S3": (2749, 2181)}
 XL, YL = (-245, 245), (-195, 195)
+SETUP = REPO / "reports" / "2026-11_mssp_paper" / "LDV_photos" / "jpg" / "IMG_6341.jpg"
+# panel (c), fractions of photo width, height: beam exits and the scan point (drawn, not photographed); labels with
+# leader-line targets (none = no line)
+BEAMS_FROM, BEAM_TO, GREEN = [(0.417, 0.313), (0.522, 0.299), (0.663, 0.294)], (0.50, 0.615), "#3cf03c"
+SETUP_LABELS = [("3-D scanning laser\nvibrometer heads", (0.40, 0.07), [(0.35, 0.15), (0.54, 0.165), (0.70, 0.165)]),
+                ("Robot", (0.88, 0.40), [(0.78, 0.47)]),
+                ("Scan area", (0.72, 0.53), [(0.565, 0.62)]),
+                ("PMMA plate, 10 mm", (0.42, 0.73), []),
+                ("Foam support", (0.19, 0.875), [])]
 LAB = {"D1": (-14, 9), "D2": (9, 9), "D3": (9, -11), "D4": (-14, -12), "M1": (10, -12)}
 
 
@@ -75,9 +86,28 @@ def photo_panel(ax):
     ax.set_xlabel("x (mm)"); ax.set_xticks(range(-200, 201, 100)); ax.set_yticks(range(-150, 151, 50)); ax.tick_params(labelleft=False)
 
 
+def setup_panel(ax):
+    im = Image.open(SETUP).convert("RGB"); im.thumbnail((1500, 2000))
+    w, h = im.size
+    ax.imshow(np.asarray(im)); ax.set_axis_off()
+    tx, ty = BEAM_TO[0] * w, BEAM_TO[1] * h
+    for fx, fy in BEAMS_FROM:
+        for lw, al in ((1.8, 0.12), (0.7, 0.9)):                         # faint halo + thin core
+            ax.plot([fx * w, tx], [fy * h, ty], color=GREEN, lw=lw, alpha=al, solid_capstyle="round", zorder=3)
+    for ms, al in ((4, 0.3), (2, 1.0)):
+        ax.plot(tx, ty, "o", color=GREEN, ms=ms, alpha=al, mec="none", zorder=4)
+    for t, (lx, ly), targets in SETUP_LABELS:
+        for x, y in targets:
+            ax.plot([lx * w, x * w], [ly * h, y * h], color="white", lw=0.8, zorder=4)
+        ax.text(lx * w, ly * h, t, fontsize=8, color=INK, ha="center", va="center", zorder=5, linespacing=1.1,
+                bbox=dict(fc="white", ec="none", alpha=0.9, pad=1.5))
+
+
 def main():
     apply()
-    fig, (ax, axp) = plt.subplots(1, 2, figsize=(9.4, 4.4), layout="constrained", sharey=True)
+    fig, (ax, axp, axs) = plt.subplots(1, 3, figsize=(12.6, 4.4), layout="constrained",
+                                       gridspec_kw=dict(width_ratios=[1.256, 1.256, 0.84]))
+    axp.sharey(ax)
     ax.add_patch(Rectangle((-SU, -SV), 2 * SU, 2 * SV, fc=CAT[6], alpha=0.35, ec=C_SCAN, lw=1.2, zorder=1))
     ax.axhline(0, color=CAT[3], lw=0.5, ls="-.", zorder=0); ax.axvline(0, color=CAT[3], lw=0.5, ls="-.", zorder=0)
     ax.plot(0, 0, "+", color=INK, ms=8, mew=1.2, zorder=4)
@@ -111,6 +141,8 @@ def main():
     photo_panel(axp)
     ax.text(0.01, 0.99, "(a)", transform=ax.transAxes, fontsize=9, va="top")
     axp.text(0.01, 0.99, "(b)", transform=axp.transAxes, fontsize=9, va="top", bbox=dict(fc="white", ec="none", pad=1))
+    setup_panel(axs)
+    axs.text(0.02, 0.99, "(c)", transform=axs.transAxes, fontsize=9, va="top", bbox=dict(fc="white", ec="none", pad=1))
     OUT.mkdir(exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(OUT / f"F4_specimen.{ext}", dpi=200, bbox_inches="tight", pad_inches=0.03)

@@ -22,6 +22,15 @@ registration & \multicolumn{2}{X}{the plate moved between the scans: translation
 \end{tabularx}
 \end{table}
 
+\paragraph{Background calibration.} The velocity scale $s$, the quality factor $Q$ and the four source positions are
+found by a coordinate search, with the source signatures fitted jointly (Section~\ref{sec:model}), in the window
+450--800\,\textmu s. On the intact-plate scan this gives $s=0.995$, $Q=34.5$ (misfit 0.041). On the defect scan, with the
+points within \SI{25}{mm} of the features left out, it gives $s=0.990$, $Q=30$. The values used in all inversions come
+from a fit on the whole defect scan that needs no feature positions, in which points the background cannot explain
+weigh less (iteratively reweighted least squares); it gives the same $s$ and $Q$ and source positions within
+\SI{0.8}{mm}. Points where the beam sees no surface (vibration amplitude more than 1.5 times the median of the
+neighbours within \SI{12}{mm}; 17 points, mostly inside the through-hole) are excluded throughout.
+
 \paragraph{Replay.} A requested position is snapped to the nearest scanned point not yet taken in the same round
 (at most \SI{3}{mm} away on the \SI{3}{mm} scan grid). Points flagged as dropouts or ``no surface''
 (Section~\ref{sec:model}) are unusable in the replay as in the dense scan. The time needed to reposition the laser
@@ -72,7 +81,7 @@ smooth random model perturbations, computed on the current model (blind). Two va
 unweighted perturbations, and \emph{targeted}, with perturbations weighted by $0.1+|$current model anomaly$|$. Both used
 31 points and four shots, one run each, with a pass rule fixed before the runs. Both found two of the five features (D3
 and M1, with both scoring rules of Section~\ref{sec:scoring}), against four for each of the 30-point static layouts rc30,
-j30a and j30b, with 3 and 2 false calls against 2, 0 and 0. The targeted variant placed 10 of its 25 selected points
+j30a and j30b, with 4 (coverage) and 2 (targeted) false calls against 2, 2 and 0. The targeted variant placed 10 of its 25 selected points
 within \SI{30}{mm} of the unmodelled cube M1, the strongest anomaly of the current model, in tight groups; neither
 variant placed a point closer to D1, D2 or D4 than the start points. Each selection round took 131--147\,s. The greedy
 selection was not pursued (no retuning).

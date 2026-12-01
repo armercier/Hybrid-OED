@@ -1,19 +1,19 @@
 % Appendix B: figures not (yet) in the main text, for review. Captions from the archived outline.
 \section{Additional figures}\label{app:figures}
 \begin{notes}
-\item Sensor paths with two and one shot (companions of Fig.~\ref{fig:paths}), specimen drawing, setup photo.
+\item Sensor paths with two and one shot (companions of Fig.~\ref{fig:paths}), specimen drawing (setup photo now in Fig.~\ref{fig:specimen}c).
 \item Removed from the paper 25 Nov (files kept in figures/): the 13 gradient/random pairs (F8\_pairs), and the fixed-budget figures F8b (matched budget), F8c (detection curves), F8d (fixed rate); their content is in Figs.~\ref{fig:funnel} and \ref{fig:slopes}.
 \item Replaced 29 Nov by the bar figures: the gain plots F10a (forest, 1\,\% rule) and F10c (gains in precision, recall, false indications, RMS); files kept.
 \end{notes}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\linewidth]{F9_paths_a2_x48c.pdf}
-\caption{\textbf{2 shots} (best adaptive run, x48c start): all five features found, but a thin band along the lower edge (568 false indications).}\label{fig:paths-2}
+\caption{\textbf{2 shots} (best adaptive run, x48c start): all five features found, but a thin band along the lower edge (568 background cells with $a>1$\,mm).}\label{fig:paths-2}
 \end{figure}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\linewidth]{F9_paths_a1_j30b.pdf}
-\caption{\textbf{1 shot} (best adaptive run, j30b start): 4 of 5 found with 88 false indications, against 2 of 5 for the static start.}\label{fig:paths-1}
+\caption{\textbf{1 shot} (best adaptive run, j30b start): 4 of 5 found with 88 background cells with $a>1$\,mm, against 2 of 5 for the static start.}\label{fig:paths-1}
 \end{figure}
 
 \begin{figure}[!htbp]\centering
@@ -22,23 +22,18 @@
 \end{figure}
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=0.5\linewidth]{A2_setup_edited.pdf}
-\caption{\textbf{Laboratory setup}: 3-D scanning laser vibrometer on a robot above the PMMA plate (on foam supports); the white sheet marks the scan area; the three green beams converging on one scan point are drawn for illustration.}\label{fig:setup}
-\end{figure}
-
-\begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F10b_slopes.pdf}
 \caption{\textbf{Paired view of Fig.~\ref{fig:funnel}} (1\,\% false-indication rate). Each line is one start layout, from its baseline to its designed variant; counts of start layouts that find more, the same or fewer features.}\label{fig:slopes}
 \end{figure}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Numbers behind Fig.~\ref{fig:funnel}}, for the 1\,\% false-indication rate and the fixed 3\,mm amplitude rule (Sec.~\ref{sec:scoring}). $n$: pairs (designed run and baseline run from the same start layout and shot setting); baselines: static $|$ one-pass for (i) and (ii), static $|$ staged for (iii). Gain: mean paired difference in features found (of 5). All 5 found: maps finding all five features, designed vs baseline. Pairs: better/same/worse. $p$: one-sided sign test on the pairs (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:funnel}
+\caption{\textbf{Numbers behind Fig.~\ref{fig:funnel}}, for the 1\,\% false-indication rate and the fixed 2\,mm threshold (Sec.~\ref{sec:scoring}). $n$: pairs (designed run and baseline run from the same start layout and shot setting); baselines: static $|$ one-pass for (i) and (ii), static $|$ staged for (iii). Gain: mean paired difference in features found (of 5). All 5 found: maps finding all five features, designed vs baseline. Pairs: better/same/worse. $p$: one-sided sign test on the pairs (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:funnel}
 \setlength{\tabcolsep}{4pt}
 \input{tables/T_funnel}
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Tests behind Figs.~\ref{fig:funnel} and~\ref{fig:precision}} and Table~\ref{tab:precision-main}, metrics of Section~\ref{sec:scoring}. Gain: mean paired difference (designed minus baseline); fewer: mean reduction in the number of false calls, or of background cells with $a>1$\,mm (false indications of the fixed-amplitude rule, Section~\ref{sec:scoring}); RMS reduction: baseline minus designed, in mm (positive: closer to the full scan). Pairs: better/same/worse; $p$: one-sided sign test (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:precision}
+\caption{\textbf{Tests behind Figs.~\ref{fig:funnel} and~\ref{fig:precision}} and Table~\ref{tab:precision-main}, metrics of Section~\ref{sec:scoring}. Gain: mean paired difference (designed minus baseline); fewer: mean reduction in the number of false calls, or of background cells with $a>1$\,mm (every cell counted, without grouping into regions; Section~\ref{sec:scoring}); RMS reduction: baseline minus designed, in mm (positive: closer to the full scan). Pairs: better/same/worse; $p$: one-sided sign test (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:precision}
 \setlength{\tabcolsep}{2pt}\scriptsize
 \input{tables/T_precision}
 \end{table}
@@ -55,8 +50,8 @@
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Getting out of a bad start, fixed 3\,mm amplitude rule} (Sec.~\ref{sec:scoring}); otherwise as Table~\ref{tab:badstart-full}.}\label{tab:badstart-3mm}
-\input{tables/T_badstart_3mm}
+\caption{\textbf{Getting out of a bad start, fixed 2\,mm threshold} (Sec.~\ref{sec:scoring}); otherwise as Table~\ref{tab:badstart-full}.}\label{tab:badstart-2mm}
+\input{tables/T_badstart_2mm}
 \end{table}
 
 \begin{table}[!htbp]\centering\small
