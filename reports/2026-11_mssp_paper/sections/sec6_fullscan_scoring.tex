@@ -1,67 +1,185 @@
 % Section 6: Full-scan inversion and scoring. Facts: log blind pipeline (v3 inversion), items 56-59, 89-92, 104-108; figure F7.
 \section{Full-scan inversion and scoring}\label{sec:fullscan}
 \subsection{Full-scan inversions}\label{sec:fullscan-maps}
-\begin{notes}
-\item Inversion: the thickness map of Eq.~\ref{eq:thickness} (Sec.~\ref{sec:model}; $m$ on $100\times66$ cells); loss = mean over shots of the normalised residual energy + TV ($10^{-4}$); Adam, learning rate 0.03, 100 updates from the blind background (converged by 75--100). The cube is not in the model (unknown target).
-\item Full-scan maps with 4, 2 and 1 shots (F7): all five features found; false calls at 2\,mm: 0 / 1 / 0 (29 / 34 / 3 background cells with $a>1$\,mm). M1 and D3 appear as stiff plugs with a thin ring (Sec.~\ref{sec:model}).
-\item Philosophy: an unmodelled feature must at least be located and contained.
-\end{notes}
+% \begin{notes}
+% \item Inversion: the thickness map of Eq.~\ref{eq:thickness} (Sec.~\ref{sec:model}; $m$ on $100\times66$ cells). Loss, said explicitly: the squared L2 norm of the difference between observed and synthetic traces in the 450--800\,\textmu s window, normalised by the energy of the observed traces and averaged over the shots (Eq.~\ref{eq:fwi-loss}), plus a total-variation term ($10^{-4}$), which favours piecewise-smooth maps with sharp edges such as holes \citep{rudin1992nonlinear} and is a standard FWI regulariser \citep{esser2018total}. Adam, learning rate 0.03, from the calibrated background: 150 updates for the 4-shot map (the reference of the RMS), 100 for the 2- and 1-shot maps and for every sparse strategy (converged by 75--100).
+% \item Full-scan maps with 4, 2 and 1 shots (F7): all five features found; false calls at 2\,mm: 0 / 1 / 0 (29 / 34 / 3 background cells with $a>1$\,mm). M1 and D3 appear as stiff plugs with a thin ring (Sec.~\ref{sec:model}).
+% \item Philosophy: an unmodelled feature must at least be located and contained.
+% \end{notes}
+
+% We reconstruct the full-scan thickness map using all usable scan points and all four source configurations from
+% the dense LDV scan (Section~\ref{sec:experiment}). It provides a reference for reconstructions
+% from fewer scan points. All five features are located in the three
+% full-scan maps (Fig.~\ref{fig:fullscans}).
+Before reducing the number of scan points, we establish a reference thickness map by inverting all usable measurements from the dense LDV scan with four source configurations. We repeat the inversion with two and one source configurations to assess how the available source information affects the reconstruction (Fig.~\ref{fig:fullscans}).
+
+% We first invert all usable scan points with four source
+% configurations. The resulting thickness map provides a reference for the subsequent
+% comparisons. We repeat the inversion with two and one source configurations to assess
+% how the choice of sources affects the reconstruction. We locate all five features
+% in each of the three maps (Fig.~\ref{fig:fullscans}).
+% Table~\ref{tab:inversion-settings} gives the inversion settings.
+
+% The three blind holes D1, D2 and D4 appear as local thinning in all three maps. The thinnest
+% cell near each hole stays in the same position across the three inversions, within \SI{5.1}{mm}
+% of its as-built centre (Table~\ref{tab:fullscan-holes}). All three holes leave \SI{4}{mm} of
+% material. The recovered minimum thickness is within about \SI{0.5}{mm} of this value for D2
+% and D4. At D1 the recovered thickness is consistently about \SIrange{0.8}{1.0}{mm} smaller
+% than the as-built value.
+
+% We included the through-hole D3 and the attached mass M1 to test whether the inversion could
+% locate features whose geometry lies outside the thickness-only parameterisation
+% (Section~\ref{sec:model}). D3 appears as a thinned region with adjacent areas of apparent
+% thickening. The attached mass appears as a strong increase in apparent thickness. In both
+% cases the thickness anomalies locate the features, and their shapes and amplitudes reflect
+% how the inversion accommodates scattering that the forward model represents approximately.
+
+The three blind holes appear as local thinning, with their centres recovered within approximately 5 mm of their actual positions. The remaining thickness is recovered within 0.5 mm for D2 and D4 and underestimated by approximately 1 mm for D1 (Table \ref{tab:fullscan-holes}, Appendix \ref{app:figures}).
+
+The through-hole D3 and the attached mass M1 are also located, although their reconstructed geometry is less accurate. The inversion represents D3 as a region of thinning surrounded by apparent thickening and M1 as a local increase in thickness.
+
+
+% Changing the number of source configurations mainly affects the thickness contrast. The thinning at D4 is
+% slightly weaker with one or two source configurations, and the minimum thickness at D3 increases from about
+% \SI{2.5}{mm} with four source configurations to \SI{5.0}{mm} with one. The apparent thickening at M1 is
+% strongest with four source configurations. The map for one configuration has the smallest RMS departure from the nominal
+% thickness in the background. These results motivate the two comparisons in
+% Section~\ref{sec:scoring}, which assesses feature detection and agreement with the reference
+% thickness map.
+
+Reducing the number of source configurations mainly affects the reconstructed thickness contrast, particularly at D3, D4 and M1. Nevertheless, all five features remain identifiable in the three reconstructions. This illustrates that a feature can be located even when its geometry or thickness is poorly recovered.
+
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F7_fullscans.pdf}
-\caption{\textbf{Full-scan inversions} with 4, 2 and 1 shots, and the scoring geometry of Sec.~\ref{sec:scoring}: as-built features (solid outlines), 8\,mm detection radius (dotted) and 20\,mm feature zone (dashed; an indication touching no zone is a false call). All five features are found in every case, with at most one false call (2-shot map); the cube M1 and the through-hole D3 appear as stiff plugs with a thin ring.}\label{fig:fullscans}
+% \caption{\textbf{Full-scan thickness maps} with four, two and one source configurations. Solid outlines show
+% the as-built features. Dotted and dashed circles mark the \SI{8}{mm} detection radius and
+% \SI{20}{mm} feature zone, respectively (Section~\ref{sec:scoring}).}
+\caption{\textbf{Full-scan thickness maps.} Solid outlines mark the physical features. Dotted and
+dashed circles delimit the detection area and the feature zone, respectively
+(Section~\ref{sec:scoring}).}\label{fig:fullscans}
 \end{figure}
 
 
+
 \subsection{Scoring}\label{sec:scoring}
-% Older notes (v3 rule, CFAR motivation, background choice) are now in the prose below; superseded details in git history.
-\begin{notes}
-\item Still to add to the prose, one sentence: threshold 1.5--3\,mm and detection radius 4--20\,mm do not change the conclusions (log items 90, 92; main threshold 2\,mm since 1 Dec, 3\,mm as the robustness check). The 20\,mm zone is close to one A0 wavelength (25\,mm; the old note said half a wavelength, which is wrong); say so where the zone is defined.
-\end{notes}
 
-Every map is scored on the 3\,mm grid of the inversion, inside the scoring area $|x|<\SI{140}{mm}$, $|y|<\SI{90}{mm}$,
-through the anomaly $a=|h-\SI{10}{mm}|$, which treats thinning and stiff plugs alike. A \emph{feature zone} is the disc
-of radius \SI{20}{mm} around the centre of each of the five features; the cells outside all five zones, 4943 in total,
-form the background. The feature positions are used for scoring only, never in the inversions.
+% In non-destructive testing (NDT),
+% each indication may require further inspection. Lowering the detection threshold can
+% reveal more defects, but can also increase the number of false calls
+% \citep{milhdbk1823a,falcetelli2022probability}. We therefore assess how many features each acquisition strategy detects at a fixed false-indication rate. We also compare the number of false calls, recall and precision at a common thickness anomaly threshold.
 
-\paragraph{Fixed 2\,mm threshold.} A feature is found when $a>\SI{2}{mm}$ somewhere within \SI{8}{mm} of its centre.
-The rule checks the thickness values themselves. Sparse inversions tend to underestimate amplitudes, so the threshold
-is set low enough to keep a correctly located but weak feature (D4 in particular), and high enough that the full-scan
-maps have at most one false call (Fig.~\ref{fig:fullscans}). The same threshold defines the false calls and recall and
-precision below.
+In non-destructive testing (NDT), the aim is to detect and locate defects while limiting the number of false calls requiring further inspection. Lowering the detection threshold can reveal more defects but may also increase the number of false calls \citep{milhdbk1823a,falcetelli2022probability}. We therefore assess how many features each acquisition strategy detects at a fixed false-indication rate.
 
-\paragraph{Features found at a fixed false-indication rate.} The threshold of each map is the 99th percentile of $a$
-over its own background cells, so that 1\,\% of the background exceeds it; a feature is found when $a$ exceeds this
-threshold within \SI{8}{mm} of its centre. Every map thus works at the same false-indication rate, and methods are
-compared on detection alone, whatever the amplitude scale of their inversion. Here the background is the part of the
-scoring area away from the features; in practice it would come from a region known to contain no features, or from a
-scan of an intact plate.
+% We therefore compare the strategies in two ways. First, we count how many features
+% we detect when the same fraction of the background exceeds the threshold in each
+% map. This allows us to assess whether a strategy detects more features without flagging a larger fraction of the background.
+% We then apply a common thickness anomaly threshold to all maps and compare the
+% number of false calls, recall and precision. We also quantify agreement with the
+% full-scan thickness map using the root-mean-square (RMS) difference.
 
-\paragraph{False calls.} The fixed-rate rule fixes the background \emph{area} above threshold but not the number of
-separate indications an inspector would have to follow up. These are counted as false calls, at the threshold
-$a>\SI{2}{mm}$:
-\begin{enumerate}
-\item mark the cells of the scoring area with $a>\SI{2}{mm}$;
-\item group marked cells that touch, including diagonally (8-neighbour connectivity), into regions;
-\item a region that reaches into a feature zone belongs to that feature: it is an oversized indication of the feature,
-  not a false call;
-\item every other region is one false call, whatever its size.
-\end{enumerate}
-This follows the NDT usage, in which a false indication is a reported indication not caused by a discontinuity
-(ASTM E1316) and each discrete indication counts once. Step 3 matters: if regions are simply cut at the zone boundary,
-about half of them are the outer parts of feature anomalies (rings around M1 and D3, smearing along the illumination
-direction), which describe the sharpness of the image rather than false calls. Ignoring regions of a single cell leaves the comparisons of Section~\ref{sec:case-i} in the same
-direction. Raising the threshold to \SI{3}{mm} does too, with larger gains for the adaptive and pre-planned designs in case (i), except recall in case
-(ii), where the adaptive design then finds fewer features than the static layout (3.8 vs 4.0; Appendix~\ref{app:figures}). Counting instead every background cell with $a>\SI{1}{mm}$, without grouping into regions, favours the
-same side as the false calls in every comparison but case (iii), where the false calls are about equal (2.9 vs 3.0), with
-less even pair counts, since it mainly measures the low-amplitude
-roughness of the background (Appendix~\ref{app:figures}, Table~\ref{tab:precision}). The full-scan maps have 0, 1 and 0 false calls (4, 2 and 1 shots).
+% We score each map on the 3\,mm inversion grid within $|x|<\SI{140}{mm}$ and
+% $|y|<\SI{90}{mm}$. The thickness anomaly $a=|h-\SI{10}{mm}|$ measures the absolute
+% deviation from the nominal thickness and accounts for both thinning and apparent
+% thickening.
 
-\paragraph{Recall and precision.} At the same \SI{2}{mm} threshold, recall is the number of features with $a>\SI{2}{mm}$
-within \SI{8}{mm} of their centre, out of five, and precision is found/(found + false calls), set to 1 for a map without
-any false call (Fig.~\ref{fig:precision}). They restate detection and false calls in the terms used in imaging and
-machine learning, at a single amplitude threshold.
+% We count a feature as detected when the anomaly exceeds the threshold within
+% \SI{8}{mm} of its centre. Since the reconstructed anomaly may extend beyond the
+% feature itself, we define a larger \emph{feature zone} of radius \SI{20}{mm},
+% close to one $A_0$ wavelength. The area outside the five zones forms the background.
+% We use the known feature positions only for scoring.
+% Table~\ref{tab:metrics} lists the metrics.
 
-\paragraph{Distance to the full scan.} The RMS difference between a map and the blind 4-shot full-scan map
-(Fig.~\ref{fig:fullscans}a) over the whole scoring area measures how close a sparse map comes to the best map available
-from the same plate, without a threshold (Fig.~\ref{fig:funnel}c). The reference is itself an inversion, not the true
-thickness, so the RMS is a measure of agreement rather than of error.
+% We define the thickness anomaly as the absolute deviation from the nominal plate thickness, \(a=|h-10\,\mathrm{mm}|\). A feature is detected when the anomaly exceeds a threshold within 8 mm of its centre (dotted circles in \ref{fig:fullscans}). To account for the spatial extent of the reconstructed anomalies, we exclude a larger region of radius 20 mm around each feature from the background (dashed circles in \ref{fig:fullscans}). The known feature positions are used only for scoring.
+We define the thickness anomaly as the absolute deviation from the nominal plate thickness, \(a=|h-10\,\mathrm{mm}|\). A feature is detected when the anomaly exceeds a threshold within 8 mm of its centre (dotted circles in Fig.~\ref{fig:fullscans}). To account for the spatial extent of the reconstructed anomalies, we exclude a larger region of radius 20 mm around each feature from the background (dashed circles in Fig.~\ref{fig:fullscans}). The known feature positions are used only for scoring.
+
+
+% At a fixed false-indication rate, the same fraction of background cells exceeds the detection threshold in each reconstruction. These cells may, however, form a single region or several distinct regions requiring separate inspections \citep{rohling1983radar}. We therefore also count individual false calls at a fixed anomaly threshold \citep{astm2023e1316}. Table X summarises the scoring metrics.
+% Following the principle of constant-false-alarm-rate detection used in radar applications \citep{rohling1983radar}, we set the detection threshold to the 99th percentile of the background anomaly in each reconstruction, corresponding to a false-indication rate of 1\%. These cells may, however, form a single region or several distinct regions requiring separate inspections. We therefore also count individual false calls at a fixed anomaly threshold \citep{astm2023e1316}. Table~\ref{tab:metrics} summarises the scoring metrics.
+
+Following the principle of constant-false-alarm-rate detection used in radar applications \citep{rohling1983radar}, we adjust the detection threshold for each reconstruction such that 1\% of the background cells exceed it. This corresponds to the 99th percentile of the background anomaly.
+
+These cells may form a single region or several distinct regions requiring separate inspections. We therefore also count individual false calls \citep{astm2023e1316} and evaluate recall and precision using a common anomaly threshold of 2 mm. Table \ref{tab:metrics} summarises the scoring metrics.
+
+% \begin{table}[ht]\centering\small
+% \caption{Scoring metrics. Thresholds apply to the anomaly $a=|h-\SI{10}{mm}|$ on the 3\,mm grid of the scoring area.}
+% \label{tab:metrics}
+% \begin{tabularx}{\linewidth}{@{}l X@{}}
+% \toprule
+% Metric & Definition \\ \midrule
+% \multicolumn{2}{@{}l}{\textbf{Fixed false-indication rate (1\,\%)}} \\
+% % Features found & Number of features detected per reconstruction (0--5) using the
+% Features detected & Number of features detected per reconstruction (0--5) using the
+% 99th percentile of the background anomaly as the threshold. \\
+% All features detected & Fraction of reconstructions in which all five features are detected. \\
+% \addlinespace
+% \multicolumn{2}{@{}l}{\textbf{Fixed anomaly threshold (\SI{2}{mm})}} \\
+% False calls & Number of 8-connected regions above threshold lying entirely outside the feature zones. \\
+% Recall & Fraction of the five features detected, also reported as a count out of five. \\
+% Precision & $\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$, where TP counts detected features and
+% FP counts false calls. We assign a precision of 1 when both counts are zero. \\
+% \addlinespace
+% \multicolumn{2}{@{}l}{\textbf{Agreement with the full scan}} \\
+% RMS difference & Root-mean-square difference from the full-scan thickness map obtained with all four configurations over the scoring area. \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
+\begin{table}[htbp]\centering\small
+\caption{Scoring metrics for the reconstructed thickness maps.}
+\label{tab:metrics}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Metric & Definition \\ \midrule
+\multicolumn{2}{@{}l}{\textbf{Fixed false-indication rate (1\,\%)}} \\
+Features detected & Number of features detected per map (0--5). \\
+All features detected & Fraction of maps in which all five features are detected. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Fixed anomaly threshold (\SI{2}{mm})}} \\
+False calls & Number of connected regions above threshold lying entirely in the background. \\
+Recall & Fraction of the five features detected. \\
+Precision & Number of detected features divided by the sum of detected features and false calls. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Agreement with the full scan}} \\
+RMS difference & RMS difference from the full-scan thickness map obtained with all four source configurations. \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Cells sharing an edge or a corner are connected. If a map contains neither detections
+nor false calls, we assign a precision of 1.
+\end{minipage}
+\end{table}
+
+% To compare the acquisition strategies at the same false-indication rate, we set the detection
+% threshold to the 99th percentile of the background anomaly in each map. This approach is similar
+% to constant-false-alarm-rate detection in radar applications \citep{rohling1983radar}. In practice,
+% the background distribution could be estimated from a region known to be intact or from a
+% separate scan of an intact plate.
+
+% We additionally quantify agreement with the full-scan thickness map using the root-mean-square (RMS) difference. Appendix B examines the sensitivity of the results to the choice of detection radius and anomaly threshold.
+In addition to feature detection, we assess how closely the reconstructed thickness maps reproduce the full-scan reference using the root-mean-square (RMS) difference. Appendix \ref{app:figures} examines the sensitivity of the results to the choice of detection radius and anomaly threshold.
+
+% The same fraction of background cells above threshold can form a single region or several
+% distinct indications that an inspector would have to investigate. We therefore also count
+% individual false calls, following common practice in NDT
+% \citep{astm2023e1316,milhdbk1823a,falcetelli2022probability}. We count a connected region
+% above a fixed thickness threshold as one false call if it lies entirely outside the feature
+% zones. This avoids counting the outer part of a correctly located anomaly as a separate false call.
+%
+% A fixed false-indication rate limits the fraction of background cells above threshold.
+% These cells may form a single region or several distinct regions that an inspector
+% would have to investigate separately. We therefore also count false calls
+% \citep{astm2023e1316}. We count a connected region above threshold as one false call
+% if it lies entirely outside the feature zones. This avoids counting the outer part
+% of a correctly located anomaly as a separate false call.
+
+% For false calls, recall and precision, we use a fixed anomaly threshold of \SI{2}{mm}.
+% This threshold allows us to detect features whose amplitudes are underestimated when using
+% fewer scan points, particularly D4. At this threshold, each full-scan thickness map gives
+% at most one false call.
+
+% We assess how the choice of detection radius and anomaly threshold affects the comparison
+% % of acquisition strategies. The main conclusions remain largely unchanged for detection radii
+% % of 4--20\,mm and anomaly thresholds of 1.5--3\,mm. Appendix~\ref{app:figures} gives the details.
+% of acquisition strategies. The relative performance of the strategies is generally similar
+% over the range of detection radii considered. The comparisons are more sensitive to
+% the choice of anomaly threshold. Appendix~\ref{app:figures} gives the details.

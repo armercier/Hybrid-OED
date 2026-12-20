@@ -24,7 +24,7 @@ from score_inversions import INV, PREP, thickness
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "reports" / "2026-11_mssp_paper" / "figures"
 from paper_style import THICK_CMAP, INK, MUTED, apply
-RUNS = [("v3", "(a) 4 shots, 6418 points"), ("s2full", "(b) 2 shots"), ("k1full", "(c) 1 shot")]
+RUNS = [("v3", "(a) 4 configurations, 6418 points"), ("s2full", "(b) 2 configurations"), ("k1full", "(c) 1 configuration")]
 
 
 def main():

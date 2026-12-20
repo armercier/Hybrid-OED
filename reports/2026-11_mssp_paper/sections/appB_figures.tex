@@ -1,5 +1,35 @@
 % Appendix B: figures not (yet) in the main text, for review. Captions from the archived outline.
 \section{Additional figures}\label{app:figures}
+
+\begin{table}[!htbp]\centering
+\caption{Position offsets and minimum remaining thicknesses for the blind holes. The offset
+is the distance from the as-built centre to the thinnest cell within the \SI{8}{mm} detection
+radius and is the same across the three maps. All values are in mm.}
+\label{tab:fullscan-holes}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Source configurations} \\
+\cmidrule(l){4-6}
+Hole & Position offset & As built & 4 & 2 & 1 \\
+\midrule
+D1 & 4.1 & 4.0 & 3.0 & 3.2 & 3.1 \\
+D2 & 5.0 & 4.0 & 3.7 & 3.7 & 3.5 \\
+D4 & 1.8 & 4.0 & 3.8 & 4.4 & 4.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sensitivity to the scoring criteria.}
+We varied the detection radius from 4 to 20\,mm and the fixed anomaly threshold from 1.5 to
+3\,mm (Section~\ref{sec:scoring}). Raising the threshold from 2 to 3\,mm increases the gains
+for the designed layouts in scenario~(i). In scenario~(ii), the ranking by recall reverses at
+\SI{3}{mm}. The adaptive layout detects an average of 3.8 of the five features, compared
+with 4.0 for the static layout.
+
+Excluding single-cell regions from the false-call count leaves the conclusions unchanged.
+We also counted individual background cells with $a>\SI{1}{mm}$ (Table~\ref{tab:precision}).
+Both counts favour the same strategy in each comparison except in scenario~(iii), where the
+two strategies give similar numbers of false calls.
 \begin{notes}
 \item Sensor paths with two and one shot (companions of Fig.~\ref{fig:paths}), specimen drawing (setup photo now in Fig.~\ref{fig:specimen}c).
 \item Removed from the paper 25 Nov (files kept in figures/): the 13 gradient/random pairs (F8\_pairs), and the fixed-budget figures F8b (matched budget), F8c (detection curves), F8d (fixed rate); their content is in Figs.~\ref{fig:funnel} and \ref{fig:slopes}.
