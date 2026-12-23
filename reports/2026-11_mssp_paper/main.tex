@@ -2,6 +2,7 @@
 % files can be \input by the thesis template or a journal class later. Packages used by the sections are listed here.
 \documentclass[11pt]{article}
 \usepackage[margin=25mm]{geometry}
+\usepackage[skip=\baselineskip,indent=0pt]{parskip}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,multirow}
 \usepackage{graphicx}
@@ -19,7 +20,7 @@
 % notes block at the head of each section: what has to go in it (drafting only)
 \newenvironment{notes}{\par\color{red!70!black}\small\noindent\textbf{Notes for this section}\begin{itemize}\setlength\itemsep{0pt}}{\end{itemize}\normalcolor\normalsize}
 
-\title{Differentiable adaptive sensor placement for guided-wave thickness imaging:\\ from synthetic studies to laser-vibrometer data}
+\title{Differentiable adaptive receiver placement for guided-wave thickness imaging:\\ from synthetic studies to laser-vibrometer data}
 \author{draft}
 \date{\today}
 
@@ -32,7 +33,7 @@
 \input{sections/sec4_experiment}
 \input{sections/sec5_model}
 \input{sections/sec6_fullscan_scoring}
-\section{Sensor design on laser-vibrometer data}\label{sec:lab-design}
+\section{Acquisition strategies on laboratory data}\label{sec:lab-design}
 \input{sections/sec7_1_protocols}
 \input{sections/sec7_2_case_i}
 \input{sections/sec7_5_paths}
@@ -47,5 +48,6 @@
 \appendix
 \input{sections/appA_protocols}
 \input{sections/appB_figures}
+\input{sections/appC_mindlin}
 
 \end{document}

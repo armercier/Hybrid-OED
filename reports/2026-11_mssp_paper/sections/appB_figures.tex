@@ -31,33 +31,49 @@ We also counted individual background cells with $a>\SI{1}{mm}$ (Table~\ref{tab:
 Both counts favour the same strategy in each comparison except in scenario~(iii), where the
 two strategies give similar numbers of false calls.
 \begin{notes}
-\item Sensor paths with two and one shot (companions of Fig.~\ref{fig:paths}), specimen drawing (setup photo now in Fig.~\ref{fig:specimen}c).
+\item Receiver trajectories with one or two source configurations (companions of Fig.~\ref{fig:paths}), specimen drawing (setup photo now in Fig.~\ref{fig:specimen}c).
 \item Removed from the paper 25 Nov (files kept in figures/): the 13 gradient/random pairs (F8\_pairs), and the fixed-budget figures F8b (matched budget), F8c (detection curves), F8d (fixed rate); their content is in Figs.~\ref{fig:funnel} and \ref{fig:slopes}.
 \item Replaced 29 Nov by the bar figures: the gain plots F10a (forest, 1\,\% rule) and F10c (gains in precision, recall, false indications, RMS); files kept.
 \end{notes}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\linewidth]{F9_paths_a2_x48c.pdf}
-\caption{\textbf{2 shots} (best adaptive run, x48c start): all five features found, but a thin band along the lower edge (568 background cells with $a>1$\,mm).}\label{fig:paths-2}
+% \caption{\textbf{2 source configurations} (best adaptive run, clustered start layout): all five features found with 2 false calls, against 4 of 5 for the static start (4 false calls) and for random moves (6); a thin band remains along the lower edge.}
+\caption{\textbf{Thickness maps and receiver trajectories.} Best adaptive run with two
+source configurations and a clustered initial layout. Panels follow Fig.~\ref{fig:paths}.}\label{fig:paths-2}
 \end{figure}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\linewidth]{F9_paths_a1_j30b.pdf}
-\caption{\textbf{1 shot} (best adaptive run, j30b start): 4 of 5 found with 88 background cells with $a>1$\,mm, against 2 of 5 for the static start.}\label{fig:paths-1}
+% \caption{\textbf{1 source configuration} (best adaptive run, well-spread start layout): 4 of 5 found without a false call, against 2 of 5 for the static start (5 false calls).}
+\caption{\textbf{Thickness maps and receiver trajectories.} Best adaptive run with one
+source configuration and a well-spread initial layout. Panels follow Fig.~\ref{fig:paths}.}\label{fig:paths-1}
 \end{figure}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{A1_specimen_full.pdf}
-\caption{\textbf{Specimen drawing} (as built): front and back faces, section and coordinate table. PZT blocks 10$\times$10$\times$7\,mm, 5.3\,g.}\label{fig:drawing}
+% \caption{\textbf{Specimen drawing} (as built): front and back faces, section and coordinate table. PZT blocks 10$\times$10$\times$7\,mm, 5.3\,g.}
+\caption{\textbf{Specimen drawing.} Transducer and feature positions are given relative to
+the scan centre O. The cross-section shows which face carries each feature.}\label{fig:drawing}
 \end{figure}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F10b_slopes.pdf}
-\caption{\textbf{Paired view of Fig.~\ref{fig:funnel}} (1\,\% false-indication rate). Each line is one start layout, from its baseline to its designed variant; counts of start layouts that find more, the same or fewer features.}\label{fig:slopes}
+% \caption{\textbf{Paired view of Fig.~\ref{fig:funnel}} (1\,\% false-indication rate). Each line is one start layout, from its baseline to its designed variant; counts of start layouts that find more, the same or fewer features.}
+\caption{\textbf{Paired comparisons of feature detection.} Lines connect runs with the same
+initial layout and source configurations. Small vertical offsets separate overlapping
+lines. Compared with Fig.~\ref{fig:funnel}, the comparisons include clustered initial
+layouts in (i) and additional perturbed grids in (ii) and (iii).}\label{fig:slopes}
 \end{figure}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Numbers behind Fig.~\ref{fig:funnel}}, for the 1\,\% false-indication rate and the fixed 2\,mm threshold (Sec.~\ref{sec:scoring}). $n$: pairs (designed run and baseline run from the same start layout and shot setting); baselines: static $|$ one-pass for (i) and (ii), static $|$ staged for (iii). Gain: mean paired difference in features found (of 5). All 5 found: maps finding all five features, designed vs baseline. Pairs: better/same/worse. $p$: one-sided sign test on the pairs (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:funnel}
+\caption{\textbf{Paired gains behind Figs.~\ref{fig:funnel} and~\ref{fig:precision}}: mean difference over the nine same-start pairs, oriented so that positive favours the designed strategy (fewer false calls, smaller RMS to the full scan); in brackets, pairs better/same/worse. Fixed 2\,mm rule and descriptive sign tests: Tables~\ref{tab:funnel} and~\ref{tab:precision} (Appendix~\ref{app:figures}).}\label{tab:precision-main}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\input{tables/T_precision_main}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{\textbf{Numbers behind Fig.~\ref{fig:funnel}}, for the 1\,\% false-indication rate and the fixed 2\,mm threshold (Sec.~\ref{sec:scoring}). $n$: pairs (designed run and baseline run from the same start layout and set of source configurations); baselines: static $|$ one-pass for (i) and (ii), static $|$ staged for (iii). Gain: mean paired difference in features found (of 5). All 5 found: maps finding all five features, designed vs baseline. Pairs: better/same/worse. $p$: one-sided sign test on the pairs (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:funnel}
 \setlength{\tabcolsep}{4pt}
 \input{tables/T_funnel}
 \end{table}
@@ -69,7 +85,7 @@ two strategies give similar numbers of false calls.
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Head-to-head comparisons} between strategies (questions of Table~\ref{tab:questions}), pairs from the same start layout and shot setting. Even starts: rc30, j30a, j30b; random starts: x48a, x48b, x48c (case (i) only). Diff.: mean paired difference in features found (of 5); pairs: better/same/worse; $p$: two-sided sign test (ties dropped), descriptive.}\label{tab:headtohead}
+\caption{\textbf{Head-to-head comparisons} between strategies (questions in Section~\ref{sec:intro}), pairs from the same start layout and set of source configurations. Well-spread starts: one regular and two jittered layouts; clustered starts: three random layouts (scenario (i) only). Diff.: mean paired difference in features found (of 5); pairs: better/same/worse; $p$: two-sided sign test (ties dropped), descriptive.}\label{tab:headtohead}
 \setlength{\tabcolsep}{4pt}
 \input{tables/T_headtohead}
 \end{table}
@@ -84,14 +100,31 @@ two strategies give similar numbers of false calls.
 \input{tables/T_badstart_2mm}
 \end{table}
 
-\begin{table}[!htbp]\centering\small
-\caption{\textbf{Visited positions} (case (iv)): all positions visited by the moving arrays of case (i), about 145, inverted in one pass, vs a jittered static layout of the same size, also inverted in one pass. Both sides have the same scan and the same inversion; only the positions differ. Nine pairs (rc30, j30a, j30b at 4, 2 and 1 shots); columns as in Table~\ref{tab:funnel}. At this budget a uniform layout is as good as the positions an array walks through: when scanning is cheap, dense uniform scanning is the ceiling (Sec.~\ref{sec:discussion}).}\label{tab:visited}
+\begin{table}[!htbp]
+\noindent\textbf{Effect of the number of scan points.}
+In scenario~(i), the moving array samples about 145 distinct points, whereas the
+static array samples only 30. To compare layouts with a similar number of scan points,
+we collect the recordings at all distinct positions visited by the moving array
+and invert them in one pass. We do the same for a jittered grid of comparable size.
+We repeat this comparison for adaptive and random moves using the three well-spread
+initial layouts and the three sets of source configurations (Table~\ref{tab:visited}).
+
+At a 1\,\% false-indication rate, the adaptive layout and the jittered grid give
+the same number of detections in seven of the nine pairs. The jittered grid gives
+more detections in the other two. At the fixed anomaly threshold of \SI{2}{mm},
+the two layouts give the same mean number of detections.
+
+\centering\small
+% \caption{\textbf{Dense-layout check}: all positions visited by the moving arrays of scenario (i), about 145, inverted in one pass, vs a jittered static layout of the same size, also inverted in one pass. Both sides have the same scan and the same inversion; only the positions differ. Nine pairs (the three well-spread start layouts with one, two or four source configurations); columns as in Table~\ref{tab:funnel}. At this budget a uniform layout is as good as the positions an array walks through: when scanning is cheap, dense uniform scanning is the ceiling (Sec.~\ref{sec:discussion}).}\label{tab:visited}
+\caption{\textbf{Comparison with a jittered grid of approximately 145 scan points.}
+The columns follow Table~\ref{tab:funnel}.}\label{tab:visited}
 \setlength{\tabcolsep}{4pt}
 \input{tables/T_visited}
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{All runs} behind Fig.~\ref{fig:funnel} and Table~\ref{tab:visited}, including the random start layouts x48a, x48b and x48c. Baselines pooled over all static 30-point layouts of the same shot setting ((i), (ii)), static $|$ staged (iii) and a jittered static layout of the same size (iv). $n$: designed/baseline runs. Gain: mean over designed runs of features found minus the baseline mean at the same shot setting. All five: designed runs finding all five features vs baseline runs. $p$: one-sided Mann--Whitney test on values centred on the baseline mean of each shot setting. Paired: designed vs the baseline from the same start layout, better/same/worse (--: none).}\label{tab:funnel-all}
+% \caption{\textbf{All runs} behind Fig.~\ref{fig:funnel} and Table~\ref{tab:visited}, including the clustered start layouts. Baselines pooled over all static 30-point layouts using the same set of source configurations ((i), (ii)), static $|$ staged (iii) and a jittered static layout of the same size (iv). $n$: designed/baseline runs. Gain: mean over designed runs of features found minus the baseline mean for the same set of source configurations. All five: designed runs finding all five features vs baseline runs. $p$: one-sided Mann--Whitney test on values centred on the baseline mean of each set of source configurations. Paired: designed vs the baseline from the same start layout, better/same/worse (--: none).}\label{tab:funnel-all}
+\caption{\textbf{All runs} behind Fig.~\ref{fig:funnel} and Table~\ref{tab:visited}, including the clustered start layouts. Baselines pooled over all static 30-point layouts using the same set of source configurations ((i), (ii)), static $|$ staged (iii) and a jittered grid of comparable size for the supplementary comparison. $n$: designed/baseline runs. Gain: mean over designed runs of features found minus the baseline mean for the same set of source configurations. All five: designed runs finding all five features vs baseline runs. $p$: one-sided Mann--Whitney test on values centred on the baseline mean of each set of source configurations. Paired: designed vs the baseline from the same start layout, better/same/worse (--: none).}\label{tab:funnel-all}
 \setlength{\tabcolsep}{4pt}
 \input{tables/T_funnel_all}
 \end{table}

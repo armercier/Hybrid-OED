@@ -1,15 +1,50 @@
 % Section 7.3: case (ii), equal scan cost. Facts: log items 88-89, 94-95, 103, 108; figures F8c/F8d, F10a.
-\subsection{Case (ii): equal scan time, more inversion cost}\label{sec:case-ii}
-\begin{notes}
-\item \textbf{Message}: with 30 points in total, the adaptive points inverted again in one pass find slightly more features than a static layout and give more complete maps; the design made beforehand finds fewer.
-\item Adaptive $|$ one-pass vs static $|$ one-pass: 4.3 vs 4.0 features (+0.33; 4/4/1); complete maps 3/9 vs 1/9; false calls 2.2 vs 1.9; RMS 1.31 vs 1.32\,mm; recall at 2\,mm 4.4 vs 4.2 (2/7/0), precision equal (0.71). At 3\,mm the recall gain reverses (3.8 vs 4.0): the features it adds are weak.
-\item By shot setting: adaptive 4.7 / 4.0 / 4.3 vs static 4.0 / 3.7 / 4.3 features: the gain is at 4 and 2 shots, none at 1 shot.
-\item Which features (missed in nine maps, D1 / D2 / D3 / D4 / M1): static 0 / 0 / 1 / 8 / 0, adaptive 0 / 1 / 0 / 5 / 0: the gain is D4.
-\item Why D4 often stays below threshold: the adaptive points place an anomaly at D4 (peak within 25\,mm at a median 9\,mm from D4, amplitude 2.8\,mm, 1\,\% threshold 2.2\,mm), static layouts hardly any (0.7\,mm, peak 16\,mm away); D4 is located but often too weak. (Earlier observation, 4-shot runs, not rechecked: the round-2 designs chase false thin spots of the 20-point model.)
-\item Pre-planned $|$ one-pass: fewer features on average (3.6, $-0.44$; 3/2/4); by shots 4.7 / 3.3 / 2.7, i.e.\ as good as adaptive with 4 shots and poorer with fewer; misses D1, D2 and M1 twice each; false calls 2.2, RMS 1.21. Adaptive vs pre-planned points +0.78 (4/4/1).
-\item The same 30 adaptive points in one pass match the moving array that measured about 145 positions (adaptive moves vs adaptive points $-0.22$, 1/6/2).
-\item Closing sentence: case (ii) informs Q1 at equal scan time and Q2 (pre-planned points) (Section~\ref{sec:intro}); answers in Section~\ref{sec:discussion}.
-\end{notes}
+% \subsection{Scenario (ii): fixed acquisition budget}\label{sec:case-ii}
+% The moving array samples approximately 145 scan points, compared with 30 for the static
+% layout. When we restrict both strategies to 30 scan points in scenario~(ii), the difference
+% in detection decreases. We detect 4.3 features on average with the adaptive layout and
+% 4.0 with the static layout, with all five features detected in three and one of the nine
+% runs, respectively. The mean for the adaptive layout is thus close to that obtained with
+% the moving array. The largest difference between the two 30-point layouts concerns D4.
+% We detect D4 in four of the nine adaptive runs and in only one static run. Even when a
+% local thickness reduction is visible near D4, its amplitude is often too small for detection. The two layouts give similar
+% numbers of false calls and similar RMS differences from the full-scan thickness map.
+% With one or two source configurations, the pre-planned layouts detect fewer features on
+% With only 30 scan points, however, the pre-planned layouts detect fewer features on
+% average than the adaptive layouts, particularly with one or two source configurations.
+% When we limit both strategies to 30 scan points in scenario~(ii), the gain in detection
+% is smaller. We detect 4.3 features on average with the adaptive layout and 4.0 with
+% the static layout.
+When we restrict the acquisition to 30 scan points in scenario~(ii), we detect
+4.3 features on average with the adaptive layout and 4.0 with the static layout.
+Despite the considerably smaller number of scan points, the adaptive layout gives
+a similar number of detections to the moving array in scenario~(i). The different
+inversion protocols, however, limit a direct comparison between the two scenarios.
+
+We detect all five features in three adaptive runs and one static run.
+The difference mainly concerns D4, which we detect in four of the
+nine adaptive runs and in only one static run. Both layouts give similar numbers of
+false calls and comparable agreement with the full-scan thickness map.
+Unlike in scenario~(i), the pre-planned layouts detect fewer features on average
+than the adaptive layouts, particularly with one or two source configurations.
+% average than either of the other layouts.
+
+% \begin{notes}
+% \item \textbf{Message} (review 3 Dec): with 30 points in total, the adaptive points inverted again in one pass find slightly more features than the static layout on average (4/4/1 pairs) and detect all five features more often (3/9 vs 1/9), with as many false calls and the same distance to the full scan; the gain is D4, which the adaptive points locate but often only weakly.
+% \item Points designed before the scan find fewer features with one or two source configurations: they miss features that the adaptive and static layouts always find (Fig.~\ref{fig:funnel}a).
+% \item The 30 adaptive points in one pass match the moving array that measured about 145 positions (Appendix~\ref{app:figures}).
+% \end{notes}
+% --- detailed notes before the 3 Dec review (numbers per strategy), kept for reference ---
+% \begin{notes}
+% \item \textbf{Message}: with 30 points in total, the adaptive points inverted again in one pass find slightly more features than a static layout and give more complete maps; the design made beforehand finds fewer.
+% \item Adaptive $|$ one-pass vs static $|$ one-pass: 4.3 vs 4.0 features (+0.33; 4/4/1); complete maps 3/9 vs 1/9; false calls 2.2 vs 1.9; RMS 1.31 vs 1.32\,mm; recall at 2\,mm 4.4 vs 4.2 (2/7/0), precision equal (0.71). At 3\,mm the recall gain reverses (3.8 vs 4.0): the features it adds are weak.
+% \item By shot setting: adaptive 4.7 / 4.0 / 4.3 vs static 4.0 / 3.7 / 4.3 features: the gain is at 4 and 2 shots, none at 1 shot.
+% \item Which features (missed in nine maps, D1 / D2 / D3 / D4 / M1): static 0 / 0 / 1 / 8 / 0, adaptive 0 / 1 / 0 / 5 / 0: the gain is D4.
+% \item Why D4 often stays below threshold: the adaptive points place an anomaly at D4 (peak within 25\,mm at a median 9\,mm from D4, amplitude 2.8\,mm, 1\,\% threshold 2.2\,mm), static layouts hardly any (0.7\,mm, peak 16\,mm away); D4 is located but often too weak. (Earlier observation, 4-shot runs, not rechecked: the round-2 designs chase false thin spots of the 20-point model.)
+% \item Pre-planned $|$ one-pass: fewer features on average (3.6, $-0.44$; 3/2/4); by shots 4.7 / 3.3 / 2.7, i.e.\ as good as adaptive with 4 shots and poorer with fewer; misses D1, D2 and M1 twice each; false calls 2.2, RMS 1.21. Adaptive vs pre-planned points +0.78 (4/4/1).
+% \item The same 30 adaptive points in one pass match the moving array that measured about 145 positions (adaptive moves vs adaptive points $-0.22$, 1/6/2).
+% \item Closing sentence: case (ii) informs Q1 at equal scan time and Q2 (pre-planned points) (Section~\ref{sec:intro}); answers in Section~\ref{sec:discussion}.
+% \end{notes}
 % --- superseded notes (before 29 Nov; old names and unbalanced statistics), kept for reference ---
 % \item Pre-registered Fisher test (all five found, adaptive batches vs static): 2/5 vs 1/8, 1/5 vs 0/7, 0/4 vs 1/7 -- not significant.
 % \item Diagnosis: D4 is located correctly by the adaptive runs but too weak (1.4--2.5\,mm); the round-2 designs chase false thin spots of the 20-point model.

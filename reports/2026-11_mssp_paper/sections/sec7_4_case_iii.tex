@@ -1,14 +1,89 @@
 % Section 7.4: case (iii), equal scan and inversion cost. Facts: log items 96-98, 103, 109.
-\subsection{Case (iii): equal scan time and inversion cost}\label{sec:case-iii}
-\begin{notes}
-\item \textbf{Message}: run as it would be in practice, the adaptive design finds more features than the static layout measured and inverted in the same three stages, and gives the only complete maps; the gain is smaller than with a moving array.
-\item Adaptive $|$ staged vs static $|$ staged: 3.9 vs 3.6 features (+0.33; 4/3/2); complete maps 2/9 vs 0/9; recall at 2\,mm 4.1 vs 3.8.
-\item By shot setting: adaptive 4.3 / 4.0 / 3.3 vs static 4.0 / 3.3 / 3.3: gain at 4 and 2 shots, none at 1 shot (as in case (ii)).
-\item Which features (missed, D1 / D2 / D3 / D4 / M1): static 2 / 1 / 2 / 8 / 0, adaptive 1 / 2 / 1 / 6 / 0. D4 again: the adaptive maps peak 2\,mm from D4 (median amplitude 2.5\,mm, threshold 2.6\,mm), the static maps 20\,mm away (0.8\,mm).
-\item No cost in false calls: 2.9 vs 3.0 (4/2/3; by shots 1.3 / 2.0 / 5.3 vs 1.3 / 3.0 / 4.7), precision 0.62 vs 0.61, RMS 1.39 vs 1.43\,mm. (At 3\,mm slightly more false calls, 2.4 vs 2.1.)
-\item The staged inversion costs part of the gain: the same adaptive points inverted again in one pass find +0.44 more (6/1/2), i.e.\ case (ii).
-\item Closing sentence: case (iii) informs Q1 as run in practice (Section~\ref{sec:intro}); answers in Section~\ref{sec:discussion}.
-\end{notes}
+% \subsection{Scenario (iii): fixed acquisition and inversion budgets}\label{sec:case-iii}
+In scenario~(iii), we omit the additional one-pass inversion of the 30 adaptive scan points
+and limit both strategies to 100 FWI updates. We then detect 3.9 features on average with
+the adaptive layout and 3.6 with the static layout. We detect all five features in two
+adaptive runs and in none of the static runs. The mean number of false calls is similar
+for both strategies. With a single source configuration, both detect the same number of
+features on average.
+% Inverting the same adaptive measurements again in one pass, as in
+% scenario~(ii), increases the number of features detected in six of the nine runs.
+% % At a fixed amplitude threshold of \SI{2}{mm}, the adaptive layout also gives a higher mean
+% % At a fixed anomaly threshold of \SI{2}{mm}, the adaptive layout also gives a higher mean
+% % recall than the corresponding static layout in all three scenarios (Fig.~\ref{fig:precision}a).
+% % Finally, we assess whether the relative performance of the strategies changes when
+% % we apply the same anomaly threshold to all thickness maps. At \SI{2}{mm}, mean recall
+% % is higher for adaptive than for static layouts in all three scenarios
+% % (Fig.~\ref{fig:precision}a).
+% % Mean precision increases from 0.65 to 0.76 in scenario~(i) and remains nearly unchanged
+% % in scenarios~(ii) and~(iii) (Fig.~\ref{fig:precision}b).
+% The initial receiver layout affects how much we gain from choosing the direction
+% of movement in scenario~(i) (Table~\ref{tab:badstart}). With well-spread initial
+% layouts, adaptive moves detect more features than random moves in two of nine pairs.
+% With clustered initial layouts, this increases to six of seven pairs. We then detect
+% all five features in all seven adaptive runs, in six with pre-planned moves and in
+% one with random moves.
+
+In scenario~(i), the benefit of adaptive over random moves depends on the initial
+receiver layout (Table~\ref{tab:badstart}). When the receivers are initially well
+spread, both strategies generally detect the same number of features. When the
+receivers are initially clustered, however, we detect all five features in all seven
+runs with adaptive moves, compared with only one run with random moves. Pre-planned
+moves give similar results to adaptive moves, with all five features detected in
+six of the seven runs.
+
+\begin{table}[!htbp]\centering\small
+% \caption{\textbf{Getting out of a bad start} (scenario (i), 1\,\% false-indication rate). Number of maps in which all five features are found. Well-spread starts: one regular and two jittered layouts; clustered starts: three random layouts (one of them with four source configurations only); 1, 2 and 4 source configurations. First row: the static start layout itself. Last row: adaptive vs random moves from the same initial layout and source configurations, pairs better/same/worse. Mean features found and the fixed 2\,mm rule: Tables~\ref{tab:badstart-full} and~\ref{tab:badstart-2mm}.}\label{tab:badstart}
+\caption{\textbf{Effect of the initial receiver layout in scenario~(i).}
+The first four rows count runs in which all five features are detected at a
+1\,\% false-indication rate. The last row counts pairs in which adaptive moves
+detect more, the same number or fewer features than random moves. One clustered
+layout was tested only with four source configurations.}\label{tab:badstart}
+\input{tables/T_badstart}
+\end{table}
+
+% Finally, we compare the strategies at a common anomaly threshold of \SI{2}{mm}
+% (Fig.~\ref{fig:precision}). Adaptive layouts give higher mean recall than static
+% layouts in all three scenarios. Mean precision increases from 0.65 to 0.76 in
+% scenario~(i) and remains nearly unchanged in scenarios~(ii) and~(iii).
+% In scenario~(i), random moves give nearly the same recall as adaptive moves
+% (0.80 compared with 0.82), but lower precision (0.62 compared with 0.76).
+Finally, we compare the strategies at a common anomaly threshold of \SI{2}{mm}
+(Fig.~\ref{fig:precision}). In all three scenarios, mean recall is higher for adaptive
+than for static layouts. In scenario~(i), mean precision also increases from 0.65 to 0.76.
+Random moves give nearly the same mean recall as adaptive moves (0.80 and 0.82,
+respectively), but lower mean precision (0.62 and 0.76, respectively). When we limit
+both strategies to 30 scan points, the gain in recall over the static layout is smaller
+and mean precision remains nearly unchanged. Compared with the moving array in
+scenario~(i), the adaptive layout in scenario~(ii) gives slightly higher mean recall
+(0.89 compared with 0.82) and lower mean precision (0.71 compared with 0.76).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{F10d_bars_pr.pdf}
+% \caption{\textbf{Detection metrics: recall and precision} at one amplitude threshold, $a>2$\,mm, for the runs of Fig.~\ref{fig:funnel} (same bars, markers and baselines). (a) Recall, expressed as features found (of 5): features with $a>2$\,mm within 8\,mm of their centre; above the bars, maps in which all five are found at this threshold. (b) Precision: found/(found + false calls), with false calls as in Fig.~\ref{fig:funnel}b; 1 for a map without false calls.}
+\caption{\textbf{Recall and precision for the runs in Fig.~\ref{fig:funnel}.} Both metrics use
+the same fixed anomaly threshold (Section~\ref{sec:scoring}).}\label{fig:precision}
+% \caption{\textbf{Recall and precision at a fixed anomaly threshold of \SI{2}{mm}.}
+% (a) Fraction of the five features detected. (b) Precision as defined in
+% Section~\ref{sec:scoring}. Bars and markers show the means and individual results
+% for the same runs as in Fig.~\ref{fig:funnel}.}\label{fig:precision}
+\end{figure}
+
+% \begin{notes}
+% \item \textbf{Message} (review 3 Dec): run as in practice, the adaptive design finds slightly more features than the same three batches measured without design (4/3/2 pairs), detects all five features in 2/9 runs vs 0/9, and gives as many false calls.
+% \item The staged inversion costs part of the gain: the same points inverted once more in one pass find more (scenario (ii); +0.44, 6/1/2).
+% \item With one source configuration neither side gains (Fig.~\ref{fig:funnel}a markers).
+% \end{notes}
+% --- detailed notes before the 3 Dec review (numbers per strategy), kept for reference ---
+% \begin{notes}
+% \item \textbf{Message}: run as it would be in practice, the adaptive design finds more features than the static layout measured and inverted in the same three stages, and gives the only complete maps; the gain is smaller than with a moving array.
+% \item Adaptive $|$ staged vs static $|$ staged: 3.9 vs 3.6 features (+0.33; 4/3/2); complete maps 2/9 vs 0/9; recall at 2\,mm 4.1 vs 3.8.
+% \item By shot setting: adaptive 4.3 / 4.0 / 3.3 vs static 4.0 / 3.3 / 3.3: gain at 4 and 2 shots, none at 1 shot (as in case (ii)).
+% \item Which features (missed, D1 / D2 / D3 / D4 / M1): static 2 / 1 / 2 / 8 / 0, adaptive 1 / 2 / 1 / 6 / 0. D4 again: the adaptive maps peak 2\,mm from D4 (median amplitude 2.5\,mm, threshold 2.6\,mm), the static maps 20\,mm away (0.8\,mm).
+% \item No cost in false calls: 2.9 vs 3.0 (4/2/3; by shots 1.3 / 2.0 / 5.3 vs 1.3 / 3.0 / 4.7), precision 0.62 vs 0.61, RMS 1.39 vs 1.43\,mm. (At 3\,mm slightly more false calls, 2.4 vs 2.1.)
+% \item The staged inversion costs part of the gain: the same adaptive points inverted again in one pass find +0.44 more (6/1/2), i.e.\ case (ii).
+% \item Closing sentence: case (iii) informs Q1 as run in practice (Section~\ref{sec:intro}); answers in Section~\ref{sec:discussion}.
+% \end{notes}
 % --- superseded notes (before 29 Nov; old names and unbalanced statistics), kept for reference ---
 % \item Adaptive batches vs progressive static (same batches, same 33/33/34 inversion, no design); pre-registered paired sign test (found, then false indications): 7 of 14, $p=0.61$.
 % \item On features found alone: higher at 4 and 2 shots under both rules (e.g. 1\,\%: 4.20 vs 3.80, 3.60 vs 3.20), equal at 1 shot; all five 3/14 vs 0/14; not significant (MWU $p$ 0.13--0.21). Adaptive runs have more false indications under the amplitude rule (median 292 vs 232 at 4 shots).

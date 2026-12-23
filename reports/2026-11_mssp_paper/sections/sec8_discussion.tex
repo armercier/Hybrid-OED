@@ -1,74 +1,321 @@
 % Section 8: Discussion.
 \section{Discussion}\label{sec:discussion}
+
+In the numerical study, we use the differentiable workflow to compare three design objectives
+in terms of the error in the reconstructed wave-speed model. With stochastic illumination,
+the reduction in error is close to that obtained using the true wave-speed model
+% (Fig.~\ref{fig:numerical}f). For the laboratory experiment, a further advantage of
+% illumination is that we can select the next scan points without recordings at these
+% positions. Whether a more accurate reconstruction also allows us to detect more features
+% is less clear. We address this question using the LDV measurements and the three operational
+% scenarios introduced in Section~\ref{sec:lab-protocols}.
+(Fig.~\ref{fig:numerical}f). Whether this improvement in reconstruction translates into
+better feature detection in practice is less clear. We address this question using the
+LDV measurements and the three operational scenarios introduced in
+Section~\ref{sec:lab-protocols}.
+
+\subsection{Does adaptive receiver placement improve feature detection?}
+
+On average, we detect more features with adaptive placement than with the corresponding
+static layout in all three scenarios (Fig.~\ref{fig:funnel}a). The largest difference,
+0.78 features out of five, is obtained when we allow the receivers to move and repeat
+the measurements at each new position. When we restrict the acquisition to 30 scan points,
+the difference decreases to 0.33 features. It remains the same when we also limit both
+% strategies to 100 FWI updates. In this last comparison, the adaptive strategy still requires
+% two additional design steps.
+% strategies to 100 FWI updates. Even with fixed acquisition and inversion budgets, the adaptive
+% strategy requires additional computation to select the next scan points.
+% strategies to 100 FWI updates. Keeping the number of FWI updates fixed, however, does
+% not imply equal computational costs. With four source configurations, selecting the
+% second and third batches of scan points takes an average of \SI{143}{min} in total,
+% compared with \SI{33}{min} for the staged inversion.
+strategies to 100 FWI updates.
+
+The full-scan thickness maps help explain which features are most affected by the reduction
+% in the number of scan points. We recover D4, the shallowest hole, with all three sets of
+in the number of scan points. We recover D4, the hole with the smallest diameter, with all three sets of
+% source configurations in the full scan (Fig.~\ref{fig:fullscans}). With 30 scan points,
+% even when we recover a local thinning close to D4, its amplitude is often close to the
+% detection threshold. A small change in the reconstructed thickness can therefore determine
+% whether we detect D4. This feature accounts for much of the difference between adaptive
+% and static layouts at 30 scan points. For the moving array, we also detect the through-hole
+% D3 more often and obtain fewer false calls. At 30 scan points, the mean number of false
+% calls differs little between the two strategies (Fig.~\ref{fig:funnel}b).
+source configurations in the full scan (Fig.~\ref{fig:fullscans}). With 30 scan points,
+the reconstructed thinning at D4 is often close to the detection threshold. Small
+differences in the reconstructed thickness can therefore determine whether we detect
+this feature. D4 accounts for much of the difference between adaptive and static
+layouts at 30 scan points. For the moving array, we also detect the through-hole
+D3 more often and obtain fewer false calls. At 30 scan points, the mean number of
+false calls differs little between the two strategies (Fig.~\ref{fig:funnel}b).
+
+Keeping the number of FWI updates fixed does not imply equal computational costs.
+In scenario~(iii) with four source configurations, selecting the second and third
+batches of scan points takes an average of \SI{143}{min} in total, compared with
+\SI{33}{min} for the staged inversion.
+
+\subsection{Where does the improvement come from?}
+
+In scenario~(i), moving the receivers increases the number of scan points from about 30
+to 145. From well-spread initial layouts, random and adaptive moves lead to the same number
+of detected features in seven of the nine comparisons (Table~\ref{tab:headtohead}).
+Much of the improvement over the static layout can thus already be obtained by measuring
+% at additional positions. The difference between random and adaptive moves is more apparent
+% in the number of false calls, with 3.9 and 1.4 on average, respectively.
+% The same distinction holds at a fixed anomaly threshold of \SI{2}{mm}, where adaptive
+% and random moves give similar recall but adaptive moves give higher precision
+% (Fig.~\ref{fig:precision}).
+at additional positions. At a fixed anomaly threshold of \SI{2}{mm}, adaptive and
+random moves give similar recall. However, adaptive moves produce fewer false calls
+on average (1.4 compared with 3.9), resulting in higher precision
+(Figs.~\ref{fig:funnel}b and~\ref{fig:precision}).
+
+% The receiver trajectories in Fig.~\ref{fig:paths} illustrate how the two strategies sample
+% the plate. With random moves, the receivers often return close to positions already visited.
+% With adaptive moves, they tend to maintain their direction over successive rounds. This
+% behaviour is consistent with the illumination objective, which favours a more uniform
+% sensitivity across the plate. Although we match the lengths of the individual moves,
+% the receivers end up about twice as far from their initial positions with adaptive moves.
+% We therefore cannot separate the effect of the direction selected by the design gradient
+% from that of the larger net displacement.
+The receiver trajectories in Fig.~\ref{fig:paths} help explain this difference.
+While random moves often bring the receivers back towards previously sampled
+positions, adaptive moves tend to maintain their direction over successive rounds.
+This behaviour is consistent with the illumination objective, which favours a more
+uniform sensitivity across the plate. Although we match the lengths of the individual
+moves, the receivers end up farther from their initial positions with adaptive moves.
+We therefore cannot separate the influence of the design direction from that of the
+larger net displacement.
+
+To assess the benefit of updating the receiver positions as measurements become available,
+we also compare adaptive and pre-planned layouts. For the moving array, planning the moves
+on the calibrated background before acquisition gives similar results to updating the
+design after each round. With only 30 scan points, the adaptive layouts detect more
+features on average than the pre-planned layouts, particularly with one or two source
+configurations (Fig.~\ref{fig:funnel}a). In these conditions, the thickness map obtained
+from the first measurements appears to provide useful information for selecting the
+remaining scan points.
+
+% Scenarios~(ii) and~(iii) allow us to examine the role of the inversion itself, since we
+% use the same adaptive measurements in both. Inverting all 30 scan points together for
+% a further 100 updates increases the mean number of features detected by 0.44
+% (Table~\ref{tab:headtohead}). The static layout also gives better results when all
+% measurements are available from the first FWI update. This explains why the difference
+% between adaptive and static layouts remains the same in both scenarios. When the
+% additional computation is affordable, we can thus use the staged inversion to select
+% the scan points and invert all recordings together after acquisition.
+Scenarios~(ii) and~(iii) allow us to examine the effect of the inversion strategy,
+since we use the same adaptive measurements in both. Inverting all 30 scan points
+together after acquisition improves detection in six of the nine adaptive runs,
+with an average gain of 0.44 features (Table~\ref{tab:headtohead}). We observe a
+similar improvement for the static layouts. In these experiments, the benefit of
+inverting all measurements together therefore appears to be largely independent of
+how we select the receiver positions. The average gain of adaptive over static
+placement remains unchanged at 0.33 features.
+
+\subsection{Under which conditions is adaptive receiver placement beneficial?}
+
+% The clearest benefit of choosing the direction of the moves occurs when the initial
+% receiver positions are clustered. We then detect all five features in all seven adaptive
+% runs, compared with only one run for random moves and one for the static layout
+% (Table~\ref{tab:badstart}). The larger displacements observed for the adaptive trajectories
+% may be particularly useful in this situation, since much of the plate is initially
+% poorly sampled. Pre-planned moves also recover all five features in six of the seven runs.
+% In this example, much of the benefit can therefore be obtained by designing the moves
+% before acquisition.
+% before acquisition. The numerical study provides a similar example of limited initial
+% coverage, with all receivers placed along a single diagonal. In both
+% examples, moving the receivers allows us to sample parts of the domain that were
+% poorly covered by the initial layout.
+The largest improvement in feature detection over the static layout occurs in
+scenario~(i), where we allow the receivers to move between acquisition rounds.
+The benefit of choosing the direction of these moves is particularly pronounced
+when the initial receiver positions are clustered. We then detect all five features
+in all seven adaptive runs, compared with only one run for random moves and one for
+the static layout (Table~\ref{tab:badstart}). The numerical study provides a similar
+example, with all receivers initially placed along a single diagonal. In both studies,
+adaptive placement allows us to sample regions that are poorly covered by the initial
+receiver layout.
+
+% The influence of the number of source configurations is less clear. With 30 scan points,
+% we observe a gain in mean detection with two or four source configurations, but none
+% with a single configuration. For the moving array (scenario (i)), the largest difference from the static
+% layout occurs with one source configuration. Missing recordings, however, reduce the
+% number of usable scan points in the initial layouts to 24--27 in this comparison. We cannot
+% therefore conclude that reducing the number of source configurations makes adaptive
+% placement more beneficial.
+We observe no systematic relationship between the number of source configurations
+and the benefit of adaptive placement. With 30 scan points, adaptive placement
+improves detection with two or four source configurations, but gives no average
+improvement with a single configuration. For the moving array (scenario~(i)),
+the largest improvement occurs with a single source configuration. However,
+missing recordings reduce the initial layouts to 24--27 usable scan points in
+this case, which may partly explain the larger improvement.
+
+% For LDV measurements, the time required to scan the plate depends on how many positions
+% we measure and how often we repeat the excitation at each position. It is therefore of
+% interest that the 30 adaptive scan points inverted in one pass give a similar mean number
+% of detections to the moving array (scenario (i)) with about 145 scan points. The two strategies differ
+% in both acquisition and inversion. To compare layouts at the higher sampling density,
+% we also invert all positions visited by the moving array in one pass and compare them
+% with a perturbed grid of the same size (Table~\ref{tab:visited}). At this density, the
+% with a jittered grid of the same size (Table~\ref{tab:visited}). At this density, the
+% adaptive layout offers no improvement in mean detection on this plate. If the available
+% scan time allows for a sufficiently dense grid, there may thus be little benefit in
+% optimising the receiver positions.
+The benefit of adaptive placement also appears to depend on the number of scan points.
+With approximately 145 scan points, we observe no improvement in mean detection over
+a jittered grid of comparable size (Appendix~\ref{app:figures}, Table~\ref{tab:visited}).
+% This suggests that when the available scan time allows us to sample the plate
+% sufficiently densely, there may be little benefit in optimising the receiver positions.
+When the available scan time allows for a sufficiently dense grid, optimising
+the receiver positions may therefore offer little additional benefit.
+
+Taken together, these results suggest that adaptive receiver placement is particularly
+useful when the initial layout leaves parts of the plate poorly sampled or when
+the number of scan points is restricted.
+
+\subsection{Limitations and perspectives}
+
+% The Mindlin solver describes the dominant flexural $A_0$ mode, and we only update the
+% plate thickness. As the full-scan inversions show, the apparent thickening around the
+% through-hole D3 and at the attached mass M1 has no direct interpretation as a change in
+% plate thickness (Section~\ref{sec:fullscan-maps}). With fewer scan points, the anomaly
+% around M1 extends farther beyond the mass. Detecting such a feature therefore gives
+% limited information on its dimensions or physical origin. Despite this modelling error,
+% the adaptive scan points do not concentrate around M1. About 5\,\% lie within \SI{30}{mm}
+% of the mass, the same proportion as in the full scan.
+
+% The nine paired runs for each main comparison sample different initial layouts and source
+% configurations on a single plate. Since much of the improvement comes from
+% one shallow hole, the mean improvements should be interpreted in the context of these
+% detecting D4, the mean improvements should be interpreted in the context of these
+% five features. The comparison at a fixed threshold of \SI{2}{mm} gives the same ordering
+% of mean recall for adaptive and static layouts (Fig.~\ref{fig:precision}a). In practice,
+% setting a threshold at a fixed false-indication rate would require an estimate of the
+% background anomalies, for instance from a region known to be intact.
+
+% The computational cost of adaptive receiver placement currently limits its practical
+% application. In our laboratory experiment, selecting the next scan points takes
+% considerably longer than acquiring the corresponding measurements. These runtimes
+% depend on the hardware used and on our implementation, which we have not fully
+% optimised for computational efficiency. Reducing the time between successive
+% acquisition rounds would therefore be important for a live LDV inspection.
+
+% Replaying the dense scan allows us to compare all strategies using the same recordings.
+% It also limits the choice of scan points to the measured grid and leaves the repeatability
+% of the receiver positioning untested. In addition, all strategies use a background
+% calibrated on the full scan. A next step is to assess whether the first batch of
+% measurements suffices for this calibration and to update the scan points during a live
+% LDV acquisition. Tests on other specimens, including plates with restricted access,
+% would help establish how the benefit of adaptive placement depends on the geometry
+% and the features to be detected.
+
+The Mindlin solver describes the dominant flexural $A_0$ mode, and we only update
+the plate thickness. As the full-scan inversions show, the apparent thickening
+around the through-hole D3 and at the attached mass M1 does not correspond to a
+local increase in plate thickness (Section~\ref{sec:fullscan-maps}). Although we
+can detect these features, their dimensions and physical origin are difficult to
+infer from the thickness maps alone.
+
+Our laboratory study is limited to a single plate with five features. Although we
+vary the initial receiver layout and the number of source configurations, much of
+the improvement in detection at 30 scan points concerns D4, the hole with the
+smallest diameter. Experiments on other specimens would help establish how the
+benefit of adaptive placement depends on the plate geometry and the size, type
+and distribution of the features.
+
+% Replaying the dense scan allows us to compare the different strategies using the
+% same recordings. For a live LDV inspection, we would need to establish whether
+% the first measurements suffice to calibrate the background. We would also need
+% to select the next scan points during acquisition. In our current implementation,
+% selecting these positions takes considerably longer than acquiring the corresponding
+% measurements. The runtimes depend on the hardware used, and we have not fully
+% optimised the implementation. Reducing the time between acquisition rounds remains
+% an important step towards practical application.
+Replaying the dense scan allows us to compare the different strategies using the
+same recordings. During a live LDV inspection, however, we would need to calibrate
+the background from the first measurements and update the receiver positions as
+the acquisition progresses. In our current implementation, selecting the next scan
+points takes considerably longer than acquiring the corresponding measurements.
+Although the runtimes depend on the hardware and we have not fully optimised the
+implementation, reducing the time between acquisition rounds remains an important
+step towards practical application.
+
 % Discussion bullets (29 Nov): one block per question, then the cross-cutting points. Results numbers are in Sec. 7 and
 % Table tab:precision-main; here only the few needed to carry each point. Superseded structure notes: git history.
-\begin{notes}
-\item \textbf{Opening (2--3 sentences)}: the method was tested in replay on a dense LDV scan of one plate, against static layouts at three budgets; the three questions of Section~\ref{sec:intro}, answered below and summarised in Table~\ref{tab:questions}. 1\,\% rule throughout; the fixed 2\,mm rule points the same way, less clearly (Appendix~\ref{app:figures}).
-\end{notes}
+% \begin{notes}
+% \item \textbf{Opening (2--3 sentences)}: the method was tested in replay on a dense LDV scan of one plate, against static layouts at three budgets; the three questions of Section~\ref{sec:intro}, answered below and summarised in Table~\ref{tab:questions}. 1\,\% rule throughout; the fixed 2\,mm rule points the same way, less clearly (Appendix~\ref{app:figures}).
+% \end{notes}
 
-\paragraph{Q1: does the design find more than a static layout, and under which budget?}
-\begin{notes}
-\item \textbf{Key point}: yes, under all three budgets, and the gain shrinks as the budgets are equalised: from every start layout or as many with a moving array (case (i), $+0.78$), more on average at equal scan time (case (ii) and (iii), $+0.33$ each). Each step removes one source of advantage (Sec.~\ref{sec:lab-protocols}), so case (iii) is the gain to expect in practice.
-\item The gain is the weak feature: D4, the shallowest hole, accounts for most of it (and D3 in case (i)); the strong features are found by any layout. At 30 points the design locates D4 (peak 2--9\,mm away against 16--20\,mm for static layouts) but its amplitude stays near the threshold (2.5--2.8 vs 2.2--2.6\,mm). Hence a small mean gain but the only complete maps in case (iii) (2/9 vs 0/9): for an inspection, a complete map is what counts.
-\item What it costs: with a moving array the map is also cleaner (fewer false calls, closer to the full scan); with 30 points false calls are about equal (case (ii) 2.2 vs 1.9, case (iii) 2.9 vs 3.0). Checked (\texttt{check\_discussion.py}, 2\,mm): no coverage cost. The adaptive 30 points cover the scoring area as the static ones do (mean distance from a background cell to the nearest point 18.4 vs 18.2\,mm, 95th percentile 31.6 vs 31.1\,mm), and the false calls do not sit in gaps (median 12--14\,mm from the nearest point, closer than the background as a whole, 18\,mm).
-\item The staged inversion costs part of the gain; inverting the designed points again in one pass at the end recovers it ($+0.44$, 6/1/2), for one more inversion of 100 updates, small against the scan time. Recommendation: design staged, invert the final map in one pass.
-\item Side finding: the 30 adaptive points inverted in one pass match the moving array that measured about 145 positions. Where the points are matters more than how many, within this range.
-\end{notes}
+% \paragraph{Q1: does the design find more than a static layout, and under which budget?}
+% \begin{notes}
+% \item \textbf{Key point}: yes, under all three budgets, and the gain shrinks as the budgets are equalised: from every start layout or as many with a moving array (scenario (i), $+0.78$), more on average at equal scan time (scenario (ii) and (iii), $+0.33$ each). Each step removes one source of advantage (Sec.~\ref{sec:lab-protocols}), so scenario (iii) is the gain to expect in practice.
+% \item The gain is the weak feature: D4, the shallowest hole, accounts for most of it (and D3 in scenario (i)); the strong features are found by any layout. At 30 points the design locates D4 (peak 2--9\,mm away against 16--20\,mm for static layouts) but its amplitude stays near the threshold (2.5--2.8 vs 2.2--2.6\,mm). In scenario (iii), all five features were detected in 2/9 adaptive runs and 0/9 static runs.
+% \item What it costs: with a moving array the map is also cleaner (fewer false calls, closer to the full scan); with 30 points false calls are about equal (scenario (ii) 2.2 vs 1.9, scenario (iii) 2.9 vs 3.0). Checked (\texttt{check\_discussion.py}, 2\,mm): no coverage cost. The adaptive 30 points cover the scoring area as the static ones do (mean distance from a background cell to the nearest point 18.4 vs 18.2\,mm, 95th percentile 31.6 vs 31.1\,mm), and the false calls do not sit in gaps (median 12--14\,mm from the nearest point, closer than the background as a whole, 18\,mm).
+% \item The staged inversion costs part of the gain; inverting the designed points again in one pass at the end recovers it ($+0.44$, 6/1/2), for one more inversion of 100 updates, small against the scan time. Recommendation: design staged, invert the final map in one pass.
+% \item Side finding: the 30 adaptive points inverted in one pass match the moving array that measured about 145 positions. Where the points are matters more than how many, within this range.
+% \end{notes}
 
-\paragraph{Q2: where does the gain come from?}
-\begin{notes}
-\item \textbf{Key point}: three sources, separated by the controls of case (i) and (ii). Moving and measuring more explains much of the detection gain from a good start; the design direction gives the cleaner map and the escape from a poor start; adapting to the data matches, or beats, a best-case design computed beforehand.
-\item Moving and measuring more (random moves, same step lengths): from even starts random moves already find most of the extra features (adaptive vs random $+0.22$, 2/7/0). Say this openly: from a well-spread start, about 145 measured positions are most of the detection gain.
-\item The design direction: designed moves keep their heading (cosine 0.89 vs 0.00) and travel twice as far net (26 vs 13\,mm), towards poorly illuminated regions and not towards the features (Sec.~\ref{sec:paths}). This gives fewer false calls (1.4 vs 3.9) and, from a clumped start, complete maps 7/7 vs 1/7 ($+1.14$, 6/1/0): random moves stay near a poor start, designed moves leave it. Caveat: direction and net displacement are not separated (no fixed-heading control).
-\item Adapting to the data: with a moving array adaptive and pre-planned moves tie (mostly same pairs); with 30 points adaptive finds more on average ($+0.78$, 4/4/1), at 2 and 1 shots (pre-planned 4.7 / 3.3 / 2.7). Checked (29 Nov): neither criterion has a noise term, so noise does not explain it. With 2 and 1 shots the pre-planned maps miss features that adaptive and static maps never miss (D1, D2, M1: 0 misses for adaptive and static, 6 for pre-planned), mostly not located at all (peak more than 10\,mm away: 8 of 12 misses). The pre-planned points leave parts of the plate uncovered when the design uses fewer sources. Candidate cause, not tested: the pre-planned design moves all 30 points on the background model, the adaptive design keeps its first batch as laid out and corrects the next two on the data (layouts on eegdevtest).
-\item Framing: the criterion is what places sensors well; running it adaptively reaches the best-case advance plan without its prerequisites. A pre-planned design needs a calibrated model of each specimen before the scan and a design run per setup; the adaptive design works on the model inverted from its own measurements, so no model of the plate is needed before the scan. Caveat: here both started from the same background, calibrated on the full scan, so that the designs are compared on equal terms; calibrating the background from the first sparse measurements (the blind calibration of Sec.~\ref{sec:model} uses the data only) is untested.
-\end{notes}
+% \paragraph{Q2: where does the gain come from?}
+% \begin{notes}
+% \item \textbf{Key point}: three sources, separated by the controls of scenarios (i) and (ii). Moving and measuring more explains much of the detection gain from a good start; the design direction gives the cleaner map and the escape from a poor start; adapting to the data matches a design made before the scan when measurements are plentiful and beats it when they are scarce.
+% \item Moving and measuring more (random moves, same step lengths): from well-spread starts random moves already find most of the extra features (adaptive vs random $+0.22$, 2/7/0). Say this openly: from a well-spread start, about 145 measured positions are most of the detection gain.
+% \item The design direction: designed moves keep their heading (cosine 0.89 vs 0.00) and travel twice as far net (26 vs 13\,mm), towards poorly illuminated regions and not towards the features (Sec.~\ref{sec:paths}). This gives fewer false calls (1.4 vs 3.9) and, from a clumped start, all five features detected in 7/7 vs 1/7 ($+1.14$, 6/1/0): random moves stay near a poor start, designed moves leave it. Caveat: direction and net displacement are not separated (no fixed-heading control).
+% \item \textbf{Adapting to the data} (rewritten 3 Dec): it pays when measurements are scarce. With many measurements (moving array, scenario (i)) a plan made in advance on a good model is as good as adapting: adaptive and pre-planned moves tie (mostly equal pairs). With 30 points and one or two source configurations (scenario (ii)) adapting is more robust: adaptive points find more than pre-planned ones ($+0.78$, 4/4/1); the pre-planned maps miss strong features (D1, D2, M1) six times, where adaptive and static maps never miss them, and in most of these misses the feature is not located at all (peak more than 10\,mm away, 8 of 12). Noise does not explain it (neither criterion has a noise term). Candidate cause, untested: the pre-planned design moves all 30 points on the background model, while the adaptive design keeps its first batch as laid out and corrects the next two on the data.
+% \item In practice: the adaptive design needs no model of the plate before the scan, since it designs on the model inverted from its own measurements; a pre-planned design needs a calibrated model of each specimen beforehand and a design run per setup. Caveat: here both started from the same background, calibrated on the full scan, so that the designs are compared on equal terms; calibrating the background from the first sparse measurements is untested.
+% \end{notes}
 
-\paragraph{Q3: when does the design pay off?}
-\begin{notes}
-\item \textbf{Key point}: when the measurements are few compared with what the plate needs, the start layout is poor, or the target feature is near the detection limit; not when scanning is cheap.
-\item Poor start: the clearest benefit of the study (7/7 complete maps vs 1/7 for random moves and for the static start). Relevant when the initial layout is constrained (access, mounting) rather than chosen.
-\item Number of measurements: at about 145 points a jittered static layout is as good as the positions the arrays walk through (case (iv), Table~\ref{tab:visited}, complete maps 7/9 vs 5/9), and a dense regular scan of about 110 points recovers all features on this plate. When scanning is cheap, dense uniform scanning is the ceiling; the design is for expensive measurements or channels (contact sensors, robot-mounted arrays, long acquisitions).
-\item Data quality: with a moving array the gain grows as the data get poorer (1 shot: 3.7 vs 2.3), partly because of the weaker 1-shot baseline (24--27 effective points); at equal scan time the gain is at 4 and 2 shots and vanishes at 1 shot. Checked (29 Nov): not supported. With one shot the design rounds behave as with four (criterion improvement per round 16 vs 11\,\%, median move 6.4 vs 7.9\,mm) and the adaptive maps do not degrade (4.7 / 4.0 / 4.3). What changes is the baseline: the 1-shot static layouts are new 30-point layouts (f3), and they find more than the 4-shot static ones (4.3 vs 4.0). In case (iii) the staged inversion at 1 shot costs both sides alike (3.3 each). Say: at 1 shot the equal-scan-time comparison is inconclusive, not negative.
-\item Weak features: the gain is concentrated on the feature near the detection limit (D4); for strong features any layout suffices.
-\item Geometry (untested): irregular plates (curved edges, stiffeners, cut-outs, regions the laser cannot reach) may not fit a regular grid; an illumination-based design adapts to them. Future work.
-\end{notes}
+% \paragraph{Q3: when does the design pay off?}
+% \begin{notes}
+% \item \textbf{Key point}: when the measurements are few compared with what the plate needs, the start layout is poor, or the target feature is near the detection limit; not when scanning is cheap.
+% \item Poor start: the clearest benefit of the study (all five features detected in 7/7 adaptive runs vs 1/7 for random moves and for the static start). Relevant when the initial layout is constrained (access, mounting) rather than chosen.
+% \item Number of measurements: in a dense-layout check, the recordings at approximately 145 distinct scan points, inverted in one pass, are no better than a jittered static layout of the same size (Table~\ref{tab:visited}, all five features detected in 7/9 vs 5/9): at that density both image the plate well, and a dense regular scan of about 110 points recovers all features on this plate. When scanning is cheap, dense uniform scanning is the ceiling; the design is for expensive measurements or channels (contact sensors, robot-mounted arrays, long acquisitions).
+% \item Data quality: with a moving array the gain grows as the data get poorer (1 source configuration: 3.7 vs 2.3), partly because of the weaker baseline with one configuration (24--27 effective points); at equal scan time the gain is at 4 and 2 source configurations and vanishes with one source configuration. Checked (29 Nov): not supported. With one source configuration the design rounds behave as with four (criterion improvement per round 16 vs 11\,\%, median move 6.4 vs 7.9\,mm) and the adaptive maps do not degrade (4.7 / 4.0 / 4.3). What changes is the baseline: the static layouts for one configuration are new 30-point layouts (f3), and they find more than those for four configurations (4.3 vs 4.0). In scenario (iii) the staged inversion with one source configuration costs both sides alike (3.3 each). Say: with one source configuration the equal-scan-time comparison is inconclusive, not negative.
+% \item Weak features: the gain is concentrated on the feature near the detection limit (D4); for strong features any layout suffices.
+% \item Geometry (untested): irregular plates (curved edges, stiffeners, cut-outs, regions the laser cannot reach) may not fit a regular grid; an illumination-based design adapts to them. Future work.
+% \end{notes}
 
-\paragraph{Scoring and practice.}
-\begin{notes}
-\item Amplitude threshold vs fixed false-indication rate: the 1\,\% rule needs the background distribution, i.e.\ in practice a defect-free reference region or specimen; the fixed rule needs no reference but depends on the chosen amplitude. Both reported; same direction.
-\item False calls counted as connected regions, as in NDT practice (ASTM E1316); the cell count shows no difference between strategies (Appendix~\ref{app:figures}).
-\end{notes}
+% \paragraph{Scoring and practice.}
+% \begin{notes}
+% \item Amplitude threshold vs fixed false-indication rate: the 1\,\% rule needs the background distribution, i.e.\ in practice a defect-free reference region or specimen; the fixed rule needs no reference but depends on the chosen amplitude. Both reported; same direction.
+% \item False calls counted as connected regions, as in NDT practice (ASTM E1316); the cell count shows no difference between strategies (Appendix~\ref{app:figures}).
+% \end{notes}
 
-\paragraph{Model error.}
-\begin{notes}
-\item The through-hole and the glued mass are modelled as thickness plugs; unmodelled features spill more in sparse maps (19--45\,mm) than in full scans (10--16\,mm). Containing unmodelled features is the open weakness of sparse layouts; the designed moves are not drawn to the cube M1 (5.0\,\% of positions within 30\,mm, as for the scan).
-\end{notes}
+% \paragraph{Model error.}
+% \begin{notes}
+% \item The thickness-only inversion represents the through-hole D3 as local thinning with adjacent
+% apparent thickening and the attached mass M1 primarily as apparent thickening
+% (Section~\ref{sec:fullscan-maps}). The anomaly around M1 extends farther in reconstructions
+% from fewer scan points (19--45\,mm) than in the full-scan maps (10--16\,mm). Keeping such
+% anomalies local remains a challenge. The share of designed positions within 30\,mm of M1 is
+% the same as for the full scan (5.0\,\%).
+% \end{notes}
 
-\paragraph{Limitations.}
-\begin{notes}
-\item One specimen, five features; D4 drives most differences.
-\item Replay on a dense scan instead of a live closed loop: positions snap to the nearest scanned point; no positioning error or repeatability.
-\item Model: A0 only (no S0), edges not modelled, $v_z$ only; background calibrated on the full scan (for every strategy); calibration from the first sparse measurements untested.
-\item Nine pairs per comparison: descriptive study; two scoring rules, no correction for multiple comparisons.
-\item Random-move control: same path length, smaller net displacement.
-\end{notes}
+% \paragraph{Limitations.}
+% \begin{notes}
+% \item One specimen, five features; D4 drives most differences.
+% \item Replay on a dense scan instead of a live closed loop: positions snap to the nearest scanned point; no positioning error or repeatability.
+% \item Model: A0 only (no S0), edges not modelled, $v_z$ only; background calibrated on the full scan (for every strategy); calibration from the first sparse measurements untested.
+% \item Nine pairs per comparison: descriptive study; two scoring rules, no correction for multiple comparisons.
+% \item Random-move control: same path length, smaller net displacement.
+% \end{notes}
 
-\paragraph{Outlook.}
-\begin{notes}
-\item Live closed loop on the robot; metal plates and other specimens; irregular geometries; a defect-free reference for the 1\,\% rule in practice.
-\end{notes}
+% \paragraph{Outlook.}
+% \begin{notes}
+% \item Live closed loop on the robot; metal plates and other specimens; irregular geometries; a defect-free reference for the 1\,\% rule in practice.
+% \end{notes}
 
-\begin{table}[!htbp]\centering\small
-\caption{Questions of the laboratory study, the comparisons that answer them and the answers (1\,\% false-indication
-rate; gains in features found of 5; pairs better/same/worse; numbers in Fig.~\ref{fig:funnel}, Table~\ref{tab:badstart}
-and Appendix~\ref{app:figures}).}\label{tab:questions}
-\begin{tabularx}{\linewidth}{@{}lXXX@{}}
-\toprule
- & question & comparison & answer \\ \midrule
-Q1 & Does the design find more than a static layout, and under which budget? & adaptive vs static, cases (i) $\to$ (ii) $\to$ (iii) & Yes. With a moving array more features from every start ($+0.78$, 6/3/0) and fewer false calls; at equal scan time more on average ($+0.33$ in (ii) and (iii)), with the only complete maps in (iii). The staged inversion costs part of the gain. \\
-Q2 & Where does the gain come from: moving and measuring more, the design direction, or adapting to the data? & random moves and pre-planned designs, case (i); pre-planned points, case (ii) & From a good start moving explains much of the detection gain, the direction gives the cleaner map; from a poor start the direction (complete maps 7/7 vs 1/7). Adaptive matches a best-case pre-planned design without needing a model of the plate before the scan. \\
-Q3 & When does the design pay off? & even vs random starts; 4, 2, 1 shots; about 145 points (case (iv)) & With a poor start layout, few movable sensors and costly measurements; not when scanning is cheap (at about 145 points a uniform layout is as good). \\
-\bottomrule
-\end{tabularx}
-\end{table}
+% \begin{table}[!htbp]\centering\small
+% \caption{Questions of the laboratory study, the comparisons that answer them and the answers (1\,\% false-indication
+% rate; gains in features found of 5; pairs better/same/worse; numbers in Fig.~\ref{fig:funnel}, Table~\ref{tab:badstart}
+% and Appendix~\ref{app:figures}).}\label{tab:questions}
+% \begin{tabularx}{\linewidth}{@{}lXXX@{}}
+% \toprule
+%  & question & comparison & answer \\ \midrule
+% Q1 & Does the design find more than a static layout, and under which budget? & adaptive vs static, scenarios (i) $\to$ (ii) $\to$ (iii) & Yes. With a moving array more features from every start ($+0.78$, 6/3/0) and fewer false calls; at equal scan time more on average ($+0.33$ in (ii) and (iii)), with all five features detected only by the adaptive design in (iii). The staged inversion costs part of the gain. \\
+% Q2 & Where does the gain come from: moving and measuring more, the design direction, or adapting to the data? & random moves and pre-planned designs, scenario (i); pre-planned points, scenario (ii) & From a good start moving explains much of the detection gain, the direction gives the cleaner map; from a poor start the direction (all five features detected in 7/7 vs 1/7). Adaptive matches a pre-planned design with many measurements and beats it with few, without needing a model of the plate before the scan. \\
+% Q3 & When does the design pay off? & well-spread vs clustered starts; 4, 2, 1 source configurations; dense-layout check (about 145 points) & With a poor start layout, few movable receivers and costly measurements; not when scanning is cheap (at about 145 points a uniform layout is as good). \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}

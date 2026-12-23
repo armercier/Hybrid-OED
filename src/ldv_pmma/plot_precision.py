@@ -187,7 +187,7 @@ def main():
         P[t]["cells"] = S[t]["false_alarm"]                # fixed 3 mm rule (v3): background cells with a > 1 mm
     (INV / "scores_pr.json").write_text(json.dumps(P, indent=1))
     st = [row_stats(row, P) for row in BAL]
-    write_table(st, range(6))
+    write_table(st, range(7))
     # figure(st, range(6))   # F10c gain plot replaced by plot_bars.py (29 Nov)
     for lab, s in zip(SHORT, st):
         print(f"{lab:28s} n={s['n']} " + "  ".join(f"{m} {s[m]['des']:.2f} vs {s[m]['base']:.2f} ({s[m]['mean']:+.2f}, "

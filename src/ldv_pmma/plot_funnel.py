@@ -75,9 +75,10 @@ COMP = [("(i) adaptive | staged", "equal inversion cost,\nmore scan time\n(movin
          {k: [f"ri_{t}" for t in AD[k]] for k in SHOTS}, ST30, INK),
         ("(ii) pre-planned | one-pass", "", SIM, ST30, PLAN),
         ("(iii) adaptive | staged", "equal scan time\nand inversion cost\n(batches of ten)", AD, PR, INK),
-        ("(iv) adaptive | one-pass", "~145 measured\nvs static | one-pass",
+        ("(iii) pre-planned | staged", "", {k: [f"pp{k}_{s}" for s in ("rc30", "j30a", "j30b")] for k in SHOTS}, PR, PLAN),
+        ("dense: adaptive | one-pass", "~145 measured\nvs static | one-pass",
          {k: [f"ev_{EV[k][0]}_{s}" for s in MV[k]] for k in EV}, {k: [f"mj{k}_{s}" for s in MV[k]] for k in EV}, INK),
-        ("(iv) random | one-pass", "",
+        ("dense: random | one-pass", "",
          {k: [f"ev_{EV[k][1]}_{s}" for s in MV[k]] for k in EV}, {k: [f"mj{k}_{s}" for s in MV[k]] for k in EV}, MUTED)]
 done = lambda t: t in S and (INV / t / "result.npz").exists()
 COMP = [(lab, case, {k: [t for t in v if done(t)] for k, v in D.items()}, {k: [t for t in v if done(t)] for k, v in B.items()}, col)
@@ -117,6 +118,8 @@ PAIRS = [{k: [(f"{MPF[k][0]}_{s}", f"{MPF[k][2]}{s}") for s in MV[k]] for k in S
          {k: [(f"ri_{a}", st) for a, st in SAME_RI[k].items()] for k in SHOTS},
          None,
          {k: list(zip(AD[k], PR[k])) for k in SHOTS},
+         {k: [(f"pp{k}_{s}", {4: "n30", 2: "s2n30", 1: "q1n_rc30"}[k] if s == "rc30" else f"q{k}n_{s}")    # (23 Dec)
+              for s in ("rc30", "j30a", "j30b")] for k in SHOTS},
          {k: [(f"ev_{EV[k][0]}_{s}", f"mj{k}_{s}") for s in MV[k]] for k in EV},
          {k: [(f"ev_{EV[k][1]}_{s}", f"mj{k}_{s}") for s in MV[k]] for k in EV}]
 TAB = OUT.parent / "tables"
@@ -181,6 +184,7 @@ BAL = [lambda k, s: (f"{MVP[k][0]}_{s}", ST_MV[k].format(s=s)),          # (i) g
        lambda k, s: (f"ri_{ada(k, s)}", ST_B[k].format(s=s)),            # (ii) adaptive re-inverted vs static
        lambda k, s: (SIMT[k][s], ST_B[k].format(s=s)),                   # (ii) designed beforehand vs static
        lambda k, s: (ada(k, s), prog(k, s)),                             # (iii) adaptive as run vs progressive static
+       lambda k, s: (f"pp{k}_{s}", prog(k, s)),                          # (iii) pre-planned staged vs progressive static (23 Dec)
        lambda k, s: (f"ev_{MVP[k][0]}_{s}", f"mj{k}_{s}"),               # (iv) gradient-visited vs same-size static
        lambda k, s: (f"ev_{MVP[k][1]}_{s}", f"mj{k}_{s}")]               # (iv) random-visited vs same-size static
 
@@ -233,9 +237,9 @@ def forest(cache, geo, O):
                      {k: scores(B[k], cache, geo, O) for k in B if B[k]}))
     table(rows, [[stats(des, base, pr, r, cache, geo, O) for r in (0, 1)] for (_, _, _, des, base), pr in zip(rows, PAIRS)])
     st = [bstats(row, cache, geo, O) for row in BAL]
-    btable(st, range(6), "T_funnel.tex")                                   # cases (i)-(iii): Fig. 7
-    btable(st, (6, 7), "T_visited.tex", head=r"1\,\% false-indication rate")  # case (iv): appendix
-    rows, st = rows[:6], st[:6]
+    btable(st, range(7), "T_funnel.tex")                                   # cases (i)-(iii): Fig. 7
+    btable(st, (7, 8), "T_visited.tex", head=r"1\,\% false-indication rate")  # case (iv): appendix
+    rows, st = rows[:7], st[:7]
     fig, ax = plt.subplots(figsize=(8.6, 4.9))
     fig.subplots_adjust(left=0.32, right=0.80, top=0.98, bottom=0.17)
     ys = -np.arange(len(rows), dtype=float)
@@ -285,7 +289,7 @@ def badstart(cache, geo, O):
     T_badstart.tex (1 % false-indication rate, main text), T_badstart_2mm.tex (fixed 2 mm amplitude, appendix)."""
     from scipy.stats import binomtest
     sc = lambda t, r: scores([t], cache, geo, O)[0, r] if done(t) else np.nan
-    groups = [("regular / jittered", ("rc30", "j30a", "j30b")), ("random", ("x48a", "x48b", "x48c"))]
+    groups = [("well-spread", ("rc30", "j30a", "j30b")), ("clustered", ("x48a", "x48b", "x48c"))]
     names = [TEX(n) for n in ("static | one-pass", "adaptive | staged", "random | staged", "pre-planned | staged")]
     for r, fname in ((0, "T_badstart_full.tex"), (1, "T_badstart_2mm.tex")):
         cols = []
@@ -314,7 +318,7 @@ def badstart(cache, geo, O):
         if r == 0:                                         # main text: all-5 counts only; designed moves from random starts bold
             B = lambda txt, on: r"\textbf{" + txt + "}" if on else txt
             M = [r"\begin{tabular}{@{}l cc@{}}", r"\toprule",
-                 r"all 5 features found & even starts (of " + str(len(cols[0])) + r") & random starts (of " + str(len(cols[1])) + r")\\",
+                 r"all 5 features found & well-spread starts (of " + str(len(cols[0])) + r") & clustered starts (of " + str(len(cols[1])) + r")\\",
                  r"\midrule"]
             for j, nm in enumerate(names):
                 cells = [nm]
@@ -339,13 +343,14 @@ def headtohead(cache, geo, O):
     ri = lambda k, s: f"ri_{ada(k, s)}"
     rows = [("Q1", "adaptive points: one-pass vs staged", ri, ada, E3),          # three questions since 29 Nov
             ("Q1", "adaptive moves vs adaptive points, one-pass", mv(0), ri, E3),
-            ("Q2", "adaptive vs random moves, even starts", mv(0), mv(1), E3),
-            ("Q2", "adaptive vs random moves, random starts", mv(0), mv(1), RS),
-            ("Q2", "pre-planned vs random moves, even starts", mv(2), mv(1), E3),
-            ("Q2", "pre-planned vs random moves, random starts", mv(2), mv(1), RS),
-            ("Q2", "adaptive vs pre-planned moves, even starts", mv(0), mv(2), E3),
-            ("Q2", "adaptive vs pre-planned moves, random starts", mv(0), mv(2), RS),
-            ("Q2", "adaptive vs pre-planned points, one-pass", ri, lambda k, s: SIMT[k][s], E3)]
+            ("Q2", "adaptive vs random moves, well-spread starts", mv(0), mv(1), E3),
+            ("Q2", "adaptive vs random moves, clustered starts", mv(0), mv(1), RS),
+            ("Q2", "pre-planned vs random moves, well-spread starts", mv(2), mv(1), E3),
+            ("Q2", "pre-planned vs random moves, clustered starts", mv(2), mv(1), RS),
+            ("Q2", "adaptive vs pre-planned moves, well-spread starts", mv(0), mv(2), E3),
+            ("Q2", "adaptive vs pre-planned moves, clustered starts", mv(0), mv(2), RS),
+            ("Q2", "adaptive vs pre-planned points, one-pass", ri, lambda k, s: SIMT[k][s], E3),
+            ("Q2", "adaptive vs pre-planned points, staged", ada, lambda k, s: f"pp{k}_{s}", E3)]
     f = lambda x: f"{x:+.2f}".replace("-", "$-$")
     L = [r"\begin{tabular}{@{}llr rrr rrr@{}}", r"\toprule",
          r" & & & \multicolumn{3}{c}{1\,\% false-indication rate} & \multicolumn{3}{c}{fixed 2\,mm amplitude}\\",
@@ -372,11 +377,11 @@ def headtohead(cache, geo, O):
 
 def slopes(cache, geo, O):
     fig, axs = plt.subplots(1, 3, figsize=(8.6, 3.4), sharey=True, layout="constrained")
-    panels = [("(i) equal inversion cost", ["random |\nstaged", "static |\none-pass", "adaptive |\nstaged"],
+    panels = [("(i) Fixed receiver budget", ["Random |\nstaged", "Static |\none-pass", "Adaptive |\nstaged"],
                [(k, (f"{MPF[k][1]}_{s}", f"{MPF[k][2]}{s}", f"{MPF[k][0]}_{s}")) for k in SHOTS for s in MV[k]]),
-              ("(ii) equal scan time", ["static |\none-pass", "adaptive |\none-pass"],
+              ("(ii) Fixed acquisition budget", ["Static |\none-pass", "Adaptive |\none-pass"],
                [(k, (st, f"ri_{a}")) for k in SHOTS for a, st in SAME_RI[k].items()]),
-              ("(iii) equal scan time and inversion cost", ["static |\nstaged", "adaptive |\nstaged"],
+              ("(iii) Fixed acquisition and inversion budgets", ["Static |\nstaged", "Adaptive |\nstaged"],
                [(k, (p, a)) for k in SHOTS for a, p in zip(AD[k], PR[k])])]
     for ax, (title, xl, rows) in zip(axs, panels):
         vals = [(k, [scores([t], cache, geo, O)[0, 0] for t in tags]) for k, tags in rows]
@@ -389,18 +394,18 @@ def slopes(cache, geo, O):
             ax.plot(x, np.array(v) + off, "-", color=SH_COL[k], lw=1.0, alpha=0.8, zorder=2)
             ax.plot(x, np.array(v) + off, SH_MK[k], color=SH_COL[k], ms=4, mec="white", mew=0.4, zorder=3)
         up = sum(v[-1] > v[-2] for _, v in vals); eq = sum(v[-1] == v[-2] for _, v in vals); dn = sum(v[-1] < v[-2] for _, v in vals)
-        ax.text(0.98, 0.03, f"higher {up}, same {eq}, lower {dn}", transform=ax.transAxes, ha="right", fontsize=7, color=INK)
+        ax.text(0.98, 0.03, f"Higher {up}, same {eq}, lower {dn}", transform=ax.transAxes, ha="right", fontsize=7, color=INK)
         if len(xl) == 3:
             upr = sum(v[0] > v[1] for _, v in vals); eqr = sum(v[0] == v[1] for _, v in vals); dnr = sum(v[0] < v[1] for _, v in vals)
-            ax.text(0.02, 0.97, f"random vs static:\nhigher {upr}, same {eqr}, lower {dnr}", transform=ax.transAxes,
+            ax.text(0.02, 0.97, f"Random vs static:\nhigher {upr}, same {eqr}, lower {dnr}", transform=ax.transAxes,
                     fontsize=7, color=MUTED, va="top")
         ax.set_xticks(range(len(xl)), xl, fontsize=7.5)
         ax.set_xlim(-0.3, len(xl) - 0.7)
-        ax.set_title(title, fontsize=9, loc="left")
+        ax.set_title(title, fontsize=8, loc="left")
         ax.grid(axis="y", color=GRID, lw=0.6); ax.set_axisbelow(True)
-    axs[0].set_ylabel("features found (of 5)\nfalse-indication rate 1 %")
+    axs[0].set_ylabel("Features found (of 5)\nfalse-indication rate 1 %")
     axs[0].set_ylim(0.4, 6.0); axs[0].set_yticks(range(1, 6))
-    h = [plt.Line2D([], [], color=SH_COL[k], marker=SH_MK[k], ms=4, label=f"{k} shot{'s' if k > 1 else ''}") for k in SHOTS]
+    h = [plt.Line2D([], [], color=SH_COL[k], marker=SH_MK[k], ms=4, label=f"{k} configuration{'s' if k > 1 else ''}") for k in SHOTS]
     fig.legend(handles=h, loc="outside lower center", ncol=3, frameon=False, fontsize=8)
     for ext in ("pdf", "png"):
         fig.savefig(OUT / f"F10b_slopes.{ext}", dpi=200)

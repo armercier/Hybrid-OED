@@ -3,24 +3,192 @@
 % Intro bullets (29 Nov), drafted from the discussion key points. Funnel: problem -> existing design -> gap -> this paper
 % -> questions -> outline. Background on the method itself follows the NeurIPS intro (paper/sections/01_introduction.tex).
 % References: references.bib (29 Nov); the workshop paper itself is still missing there.
-\begin{notes}
-\item \textbf{Problem}: guided-wave thickness imaging of plates by full-waveform inversion (FWI)~\citep{zuo2022quantitative}; scanning LDV measures anywhere on the surface without contact, but each point needs averaging, so a dense scan is slow (here about 7\,h per shot for 6418 points)~\citep{Thomsen2024}. Fewer, well-placed points would make FWI-based inspection practical; the same holds for contact sensors or robot-mounted arrays, where channels or positions are costly.
-\item \textbf{Reducing the scan}: sparse or compressive LDV acquisition reconstructs the wavefield from fewer points on fixed random or regular layouts \citep{diianni2015compressive,mesnil2016sparse}; it decides how many points, not where for a given specimen.
-\item \textbf{Designing where to measure}: optimal experimental design (OED) for sensor placement in SHM (effective independence~\citep{kammer1991sensor}, information entropy~\citep{papadimitriou2004optimal}) and in seismic FWI (greedy selection on Gauss--Newton criteria from a candidate survey \citep{maurer2017oed,krampe2021oed,mercier2025combined}). Limits: a discrete candidate set, greedy selection, a prior model of the specimen, and a design made before the measurement.
-\item \textbf{Differentiable, adaptive design}: with a differentiable solver the sensor coordinates become continuous variables and the design can be updated between measurements on the model inverted so far \citep{downing2026bilevel} [workshop paper: add to the bib]. Our workshop paper showed on synthetic data that a stochastic illumination criterion, which needs neither the true model nor extra data, comes close to an oracle (Sec.~\ref{sec:numerical}).
-\item \textbf{Gap}: whether such a design helps on real data, with model error, noise and a specimen the model does not fully describe, and against which baseline. A fair test must say what is held equal: scan time, number of sensors, inversion cost; and must separate the design from simply measuring more.
-\item \textbf{This paper}: the method of the workshop paper taken to a laboratory plate: a PMMA plate with five features, a dense LDV scan replayed so that every strategy draws on the same data, a 2-D Mindlin plate model calibrated on the scan away from the features, and design strategies compared with static layouts under three budgets, from the most to the least permissive.
-\item \textbf{Contributions} (from the discussion key points):
-  (1) a differentiable adaptive design for guided-wave FWI on real LDV data, blind to the features, run on one GPU (rematerialisation: Sec.~\ref{sec:method}, an enabler rather than a contribution);
-  (2) a budget-aware comparison with static layouts: the design finds more features under all three budgets, most with a movable array, less at equal scan and inversion cost (Q1);
-  (3) the sources of the gain separated by controls: measuring more, the design direction (cleaner maps, escape from a poor start), and adapting to the data, which matches a best-case design computed before the scan without needing a model of the plate before the scan (Q2);
-  (4) when it pays and when it does not: few or costly measurements, poor start layouts, features near the detection limit; a dense uniform scan is as good when scanning is cheap (Q3).
-\item Greedy selection (NeurIPS reviewer): in Appendix~\ref{app:protocols} (paragraph ``Greedy selection''); here at most a pointer when the seismic greedy methods are cited.
-\item \textbf{Questions}: the paragraph below (keep).
-\item \textbf{Outline}: one sentence: method (Sec.~\ref{sec:method}), numerical study (Sec.~\ref{sec:numerical}), experiment and model (Secs.~\ref{sec:experiment}, \ref{sec:model}), full-scan inversion and scoring (Sec.~\ref{sec:fullscan}), the three cases (Sec.~\ref{sec:lab-protocols}), discussion and conclusion.
-\end{notes}
+% \begin{notes}
+% \item \textbf{Problem}: guided-wave thickness imaging of plates by full-waveform inversion (FWI)~\citep{zuo2022quantitative}; scanning LDV measures anywhere on the surface without contact, but each point needs averaging, so a dense scan is slow (here about 7\,h per shot for 6418 points)~\citep{Thomsen2024}. Fewer, well-placed points would make FWI-based inspection practical; the same holds for contact sensors or robot-mounted arrays, where channels or positions are costly.
+% \item \textbf{Reducing the scan}: sparse or compressive LDV acquisition reconstructs the wavefield from fewer points on fixed random or regular layouts \citep{diianni2015compressive,mesnil2016sparse}; it decides how many points, not where for a given specimen.
+% \item \textbf{Designing where to measure}: optimal experimental design (OED) for sensor placement in SHM (effective independence~\citep{kammer1991sensor}, information entropy~\citep{papadimitriou2004optimal}) and in seismic FWI (greedy selection on Gauss--Newton criteria from a candidate survey \citep{maurer2017oed,krampe2021oed,mercier2025combined}). Limits: a discrete candidate set, greedy selection, a prior model of the specimen, and a design made before the measurement.
+% \item \textbf{Differentiable, adaptive design}: with a differentiable solver the sensor coordinates become continuous variables and the design can be updated between measurements on the model inverted so far \citep{downing2026bilevel} [workshop paper: add to the bib]. Our workshop paper showed on synthetic data that a stochastic illumination criterion, which needs neither the true model nor extra data, comes close to an oracle (Sec.~\ref{sec:numerical}).
+% \item \textbf{Gap}: whether such a design helps on real data, with model error, noise and a specimen the model does not fully describe, and against which baseline. A fair test must say what is held equal: scan time, number of sensors, inversion cost; and must separate the design from simply measuring more.
+% \item \textbf{This paper}: the method of the workshop paper taken to a laboratory plate: a PMMA plate with five features, a dense LDV scan replayed so that every strategy draws on the same data, a 2-D Mindlin plate model, and design strategies compared with static layouts in an inspection scenario.
+% \item \textbf{Contributions} (what was done; no findings here, review 3 Dec):
+%   (1) differentiable adaptive design applied to real LDV data on a plate, with a Mindlin plate model and blind to the features;
+%   (2) an evaluation designed to separate the benefits and drawbacks of each acquisition strategy, benchmarked in an inspection scenario under equal budgets, with controls that tell the design apart from simply measuring more (the cases themselves are introduced in Sec.~\ref{sec:lab-protocols}, not here);
+%   (3) scoring suited to inspection: detection at a fixed false-indication rate, and false calls counted as regions.
+%   Rematerialisation (one GPU) is described in Sec.~\ref{sec:method} only.
+% \item Greedy selection (NeurIPS reviewer): in Appendix~\ref{app:protocols} (paragraph ``Greedy selection''); here at most a pointer when the seismic greedy methods are cited.
+% \item \textbf{Questions}: the paragraph below, stated once and not answered here (answers: discussion and conclusion; headline result in one sentence of the abstract).
+% \item \textbf{Outline}: one sentence: method (Sec.~\ref{sec:method}), numerical study (Sec.~\ref{sec:numerical}), experiment and model (Secs.~\ref{sec:experiment}, \ref{sec:model}), full-scan inversion and scoring (Sec.~\ref{sec:fullscan}), the three cases (Sec.~\ref{sec:lab-protocols}), discussion and conclusion.
+% \end{notes}
 
-The laboratory study is organised around three questions, which Section~\ref{sec:discussion} answers
-(Table~\ref{tab:questions}). Q1: does the design find more features than a static layout, and under which budget, scan
-time or inversion cost? Q2: where does a gain come from: moving the sensors and measuring more, the design direction, or
-adapting the design to the data rather than computing it before the inspection? Q3: when does the design pay off?
+Local changes in material thickness, such as those caused by corrosion, can be difficult to measure when the region
+of interest is inaccessible. Guided waves can travel over large distances within a plate or tube and carry information
+about changes in thickness to receivers placed away from that region~\citep{zuo2022quantitative}. Full-waveform
+inversion (FWI), originally developed for seismic applications~\citep{virieux2009overview}, can use these recordings
+to reconstruct a thickness map. It optimises a model of the plate or tube until the simulated waveforms fit the
+measurements. By accounting for diffraction and scattering, FWI can resolve finer thickness variations than
+methods based on traveltimes alone~\citep{rao2016guidedwave}.
+
+How precisely defects can be located and their thickness variations recovered depends in part on where the
+wavefield is measured. A scanning laser Doppler vibrometer (LDV) measures surface velocity precisely without
+contact and has been used to study Lamb wave propagation in plates~\citep{staszewski2004lamb,ayers2011polarization}.
+The laser can be directed to any point within optical reach, so different receiver layouts can be measured
+without mounting sensors on the plate. The scan proceeds point by point, and the measurement at each position
+is typically repeated and averaged to reach a satisfactory signal-to-noise ratio~\citep{Thomsen2024}. On the
+% plate studied here, a dense scan takes about 7\,h for each source configuration, i.e.\ each combination of active transducers. This makes it impractical to repeat the scan for several configurations or receiver layouts. It cannot be applied to large structures, and it is not feasible for in-service inspection. To overcome this limitation, we need to reduce the number of measurements while still being able to reliably identify and locate potentially problematic features.
+%
+plate studied here, a dense scan takes multiple hours per source configuration, i.e.\ per combination
+of active transducers. Such acquisition times limit the use of dense scans on large structures
+or during short maintenance periods. We therefore aim to reduce the number of scan points
+while retaining the ability to detect and locate defects.
+
+Sparse and compressive LDV methods have shown that wavefields can be reconstructed from a fraction of the
+measurements on prescribed layouts~\citep{diianni2015compressive,mesnil2016sparse}. \citet{song2022accelerated}
+reconstructed dense array data from sparse LDV measurements and used the reconstructed data to image defects
+by beamforming. In laboratory tests, they showed that this approach could detect and locate defects in composite
+% plates. For thickness imaging, we
+% are interested in which receiver positions provide information about thickness changes in the plate. Optimal experimental design
+% (OED) uses such information to choose where to measure, as in sensor placement for structural health
+% monitoring~\citep{kammer1991sensor,papadimitriou2004optimal}. In seismic FWI, a common approach is to calculate
+plates. For FWI, an alternative is to select the receiver positions according to the
+information they provide about the thickness of the plate. Choosing where to measure
+in this way is an example of optimal experimental design (OED), also used for sensor
+placement in structural health monitoring~\citep{kammer1991sensor,papadimitriou2004optimal}. In seismic FWI, a common approach is to calculate
+how sensitive the waveforms are to changes in a reference model and use these sensitivities to select
+measurements from a candidate survey~\citep{maurer2017oed,krampe2021oed,mercier2025combined}. The resulting
+layout therefore depends on what is known about the specimen before any measurements are made.
+
+When measurements can be made in stages, the first recordings can be used to estimate the thickness of the
+plate and guide the choice of where to measure next. This principle has been demonstrated experimentally in
+laser range imaging~\citep{maver1993occlusions}, magnetic resonance imaging~\citep{ro2001adaptive}, and time-lapse
+% electrical resistivity tomography~\citep{wilkinson2015adaptive}. Building on related work on sensor placement
+% in seismic FWI~\citep{downing2026bilevel}, we alternate between updating the model with FWI and using the
+% gradient of a design objective to adjust the receiver coordinates. Our differentiable implementation in JAX
+% allows us to change the objective while keeping this loop the same. In the synthetic study
+electrical resistivity tomography~\citep{wilkinson2015adaptive}.
+
+% Our aim is to improve the reconstruction by using the current thickness map to guide
+% subsequent measurements. Building on related work on sensor placement in seismic
+% FWI~\citep{downing2026bilevel}, we alternate between updating the model with FWI and
+% adjusting the receiver positions. Differentiating a design objective with respect to
+\citet{downing2026bilevel} used bilevel optimisation to determine receiver positions
+for seismic FWI from a set of training models. Here, our aim is to improve the
+reconstruction during an inspection by using the current thickness map to guide
+subsequent measurements. We alternate between updating the thickness model with FWI and
+adjusting the receiver positions. Leveraging auto-differentiation, we can compute
+ the gradient of a design objective with respect to
+these positions and optimise the position of each receiver.
+We use this gradient to update the layout. Our implementation in JAX~\citep{jax2018github}
+allows us to compare different objectives within the same workflow. In the numerical study
+(Section~\ref{sec:numerical}), we compare waveform misfit, error relative to the true model, and stochastic
+illumination. The true model is known in that study, so model error serves as a benchmark for the other
+objectives.
+
+Whether adaptive receiver placement also helps with laboratory measurements, which contain noise and can only
+be modelled approximately, is the focus of our laboratory study (Section~\ref{sec:experiment}). We replay
+all acquisition strategies on the same dense LDV scan of a polymethyl methacrylate (PMMA) plate with
+% five features to recover. We address three questions.
+five features to recover. We also examine how much of any improvement can be obtained
+by acquiring more measurements or performing additional FWI updates. We address three questions.
+
+(Q1) \emph{Does adaptive receiver placement improve feature detection?}
+% We compare adaptive placement with fixed layouts based on regular grids, perturbed grids or randomly
+We compare adaptive placement with static layouts based on regular grids, jittered grids or randomly
+placed points. Since the practical interest of adaptive placement depends on the resources available
+for an inspection, we consider different constraints on the number of measurements and FWI updates.
+
+(Q2) \emph{Where does the improvement come from?}
+With a fixed number of receivers, moving the array and recording again takes longer, but the additional
+positions can improve the image by themselves. We compare random moves with moves guided
+by the design gradient to assess the contribution of the design direction. Layouts designed before
+acquisition provide a further comparison for assessing the value of adapting to the measurements
+already acquired.
+
+(Q3) \emph{Under which conditions is adaptive receiver placement beneficial?}
+We investigate how the improvement depends on the initial receiver layout, the number of source configurations
+% and the spatial sampling density.
+and the number of scan points.
+
+% --- Previous ending before the research questions were made explicit ---
+% Whether adaptive receiver placement also helps with laboratory measurements, which contain noise and can only
+% be modelled approximately, is the question we address in the laboratory study (Section~\ref{sec:experiment}). We compare adaptive placement with fixed layouts
+% based on regular grids, perturbed grids or randomly placed points. All strategies are replayed on the same
+% dense LDV scan of a polymethyl methacrylate (PMMA) plate with five features to recover.
+%
+% With a fixed number of receivers, moving the array and recording again takes longer, but the additional
+% positions can improve the image by themselves. We compare random moves with moves guided
+% by the design gradient to see how much the choice of direction contributes. Layouts designed before
+% acquisition provide a further comparison for assessing the value of updating the design with the measurements
+% already acquired.
+%
+% For an inspection with limited scan time, the question is whether choosing where to measure helps us find more
+% features with the same number of measurements. We first examine how the result changes when the adaptively
+% collected data are inverted again after the scan. We then test whether adaptive placement improves detection
+% when both strategies use the same number of scan points and FWI updates.
+
+% Section~\ref{sec:method} describes the design method, Section~\ref{sec:numerical} summarises the numerical study,
+% Sections~\ref{sec:experiment} and~\ref{sec:model} describe the experiment and plate model, Section~\ref{sec:fullscan}
+% introduces the full-scan inversion and scoring, and Section~\ref{sec:lab-protocols} sets out the three laboratory
+% comparisons before the discussion and conclusion in Sections~\ref{sec:discussion} and~\ref{sec:conclusion}.
+
+% --- Previous introduction (before the flow revision) ---
+% Local changes in plate thickness, such as those caused by corrosion, can be difficult to measure when the region
+% of interest is inaccessible. Guided waves can travel over large distances within a plate and carry information
+% about changes in thickness to receivers placed away from that region~\citep{zuo2022quantitative}. Full-waveform
+% inversion (FWI), originally developed for seismic applications \citep{virieux2009overview}, uses the complete information contained in the waveforms to reconstruct a thickness map. It adjusts a model of the plate until
+% the simulated waveforms fit the measurements. By accounting for wave phenomena such as diffraction and
+% scattering, FWI can resolve finer thickness variations than methods that use traveltimes
+% alone~\citep{rao2016guidedwave}.
+%
+% How precisely defects can be recovered and located depends in part on where the wavefield is measured. A scanning laser
+% Doppler vibrometer (LDV) is well suited to investigating this question because it measures surface velocity
+% precisely without contact. The laser can be directed to any point within optical reach, so different receiver
+% layouts can be measured without mounting sensors on the plate. Scanning LDV has been used to study Lamb wave propagation in
+% plates, including measurements of waveforms and mode polarisation~\citep{staszewski2004lamb,ayers2011polarization}.
+% However, this flexibility in measurement locations comes at a cost in acquisition time. The scan proceeds point by point, and at each position the measurement is typically repeated and averaged
+% to reach a satisfactory signal-to-noise ratio~\citep{Thomsen2024}. For the plate studied here, measuring a grid of points dense enough to recover the wavefield precisely (5 points per wavelength) requires
+% 6418 scanning points. This takes about 7\,h per excitation shot. This long of an acquisition time makes it impractical to measure multiple shots or to repeat the scan on different layouts. It cannot be applied to large structures, and it is not feasible for in-service inspection. To overcome this limitation, we need to reduce the number of measurements while still being able to reliebly idientify and locate potentialy problematic features. The same question arises when the cost is set by the number of contact sensors or by the time needed to reposition an array.
+%
+% Sparse and compressive LDV methods have shown that wavefields can be reconstructed from a fraction of the
+% measurements on prescribed layouts~\citep{diianni2015compressive,mesnil2016sparse}. For thickness imaging, the
+% choice of positions can instead be guided by how sensitive the measured waveforms are to changes in the plate.
+% This is the premise of optimal experimental design (OED), which has been used to place sensors in structural
+% health monitoring~\citep{kammer1991sensor,papadimitriou2004optimal}. In seismic FWI, a common approach is to
+% evaluate sensitivities on a reference model and use them to select measurements sequentially from a candidate
+% survey~\citep{maurer2017oed,krampe2021oed,mercier2025combined}. The layout obtained in this way depends on both
+% the candidate positions and what is known about the specimen before acquisition.
+%
+% When measurements can be made in stages, the first recordings provide information that can help place the later
+% ones. This approach has been demonstrated experimentally in several fields, including laser range
+% imaging~\citep{maver1993occlusions}, magnetic resonance imaging~\citep{ro2001adaptive}, and time-lapse
+% electrical resistivity tomography~\citep{wilkinson2015adaptive}. Recent work has formulated sensor placement in
+% seismic FWI as a bilevel optimisation problem~\citep{downing2026bilevel} with implicit differentiation and shown improved reconstructions on synthetic data. Our workflow is greatly inspired by this approach. We alternate between updating the thickness model with FWI and using the gradient of a design objective to choose the next receiver positions.
+%
+% Our differentiable implementation in JAX allows us to change the design objective while keeping this
+% acquisition and inversion loop the same. In the synthetic study (Section~\ref{sec:numerical}), we compare
+% three objectives within this workflow: waveform misfit, error relative to the true model, and stochastic
+% illumination. The true model is known in the synthetic study, so model error provides a benchmark against
+% which to assess the other objectives.
+%
+% Whether adaptive receiver placement also helps with laboratory measurements, which contain noise and can only be modelled
+% approximately, is the question we address in the experimental section. We compare adaptive receiver placement with fixed layouts based
+% on regular grids, perturbed grids or randomly placed points. All strategies draw on the same dense
+% LDV scan of a polymethyl methacrylate (PMMA) plate with five features to recover. The locations and the characteristics of these features are used
+% only to assess detection and false calls in the reconstructed thickness maps and we assume no prior knowledge of the plate or the features in the design.
+%
+% With a fixed number of receivers, moving the array and recording again extends the scan but can improve the
+% image by sampling more positions. To see whether the direction of the moves also matters, we compare random
+% moves with steps of the same length guided by the design gradient. We also compare with layouts designed before
+% acquisition to see what is gained by updating the design as measurements become available.
+%
+% In practice, both scan time and inversion time may be limited. We therefore also compare the strategies with
+% the same total number of measurement points. By varying the inversion budget in this comparison, we can examine
+% the effect of an additional inversion after acquisition and ask whether adaptive placement still improves
+% detection when both scan time and inversion effort are held equal.
+%
+% These comparations gives a comprehensive view of the benefits and drawbacks of each acquisition strategy under different constraints and provides insight into the practical implications of adaptive sensor placement for guided-wave thickness imaging.
+%
+%
+% Section~\ref{sec:method} describes the design method, Section~\ref{sec:numerical} summarises the numerical study,
+% Sections~\ref{sec:experiment} and~\ref{sec:model} describe the experiment and plate model, Section~\ref{sec:fullscan}
+% introduces the full-scan inversion and scoring, and Section~\ref{sec:lab-protocols} sets out the three laboratory
+% comparisons before the discussion and conclusion in Sections~\ref{sec:discussion} and~\ref{sec:conclusion}.

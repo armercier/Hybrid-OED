@@ -1,12 +1,44 @@
 % Part of Section 7.3 (case (i)) since 29 Nov: where the sensors go. Figures F9, F9b, F9c; log items 56, 60, 89.
-\paragraph{Where the sensors go.}\label{sec:paths}
-\begin{notes}
-\item \textbf{Message}: designed moves sweep straight on, towards poorly illuminated regions; they follow illumination, not the features, and are not drawn to the unmodelled cube.
-\item Sensor paths over the final maps: Fig.~\ref{fig:paths} (4 shots, j30a start); Figs.~\ref{fig:paths-2}, \ref{fig:paths-1} (2 shots x48c, 1 shot j30b; Appendix~\ref{app:figures}).
-\item Nine even-start runs per strategy, medians over sensors (range over runs): adaptive moves keep their direction (cosine between consecutive moves 0.89, 0.71--0.95) and end 26\,mm (23--30) from their start; random moves wander (cosine 0.00) and end 13\,mm (12--15) away, at the same path length (32 vs 34\,mm); pre-planned moves are straighter still (0.96, 32\,mm). Same picture from random starts.
-\item Not drawn to the cube M1: 5.0\,\% of the adaptive positions (3.0--8.0\,\%) lie within 30\,mm of M1, as for the scan as a whole (4.9\,\%).
-\item D4: detection does not follow the distance to the nearest point nor the number of source--receiver paths (log item 89, 4-shot runs; not rechecked on the balanced set).
-\end{notes}
+% \paragraph{Receiver trajectories.}\label{sec:paths}
+% Moving the receivers at random also increases the mean number of features detected, but
+% gives more false calls than either the static or the adaptive layout. Figure~\ref{fig:paths}
+% The moving array samples more positions than the static array. To assess how much
+% of the improvement we can obtain without the design gradient, we repeat the comparison
+% with random moves of the same lengths. Random moves also increase the mean number
+% of features detected, but give more false calls than either the static or the
+% adaptive layout. Figure~\ref{fig:paths}
+% shows the receiver trajectories for one of the initial layouts with four source configurations.
+% The adaptive trajectories are nearly straight, whereas the random moves frequently change
+% direction. For comparable path lengths, the median displacement from the initial position
+% is \SI{26}{mm} for adaptive moves and \SI{13}{mm} for random moves. The difference in
+% detection between the two strategies is most pronounced when the receivers are initially
+% clustered (Table~\ref{tab:badstart}). We then detect all five features in all seven runs
+% with adaptive moves, in six with pre-planned moves and in only one with random moves.
+% with adaptive moves and in only one with random moves.
+
+% We also examine whether the receiver movements need to be updated during acquisition.
+% In scenario~(i), planning the moves before acquisition gives similar results to adaptive
+% placement. For the clustered initial layouts, we detect all five features in six of
+% the seven runs with pre-planned moves.
+Random moves also increase the mean number of features detected, but give more false
+calls than either the static or the adaptive layout. Figure~\ref{fig:paths} shows how
+the trajectories differ for the same initial layout. The adaptive trajectories are
+nearly straight, whereas the random moves frequently change direction. For comparable
+path lengths, the median displacement from the initial position is \SI{26}{mm} for
+adaptive moves and \SI{13}{mm} for random moves. Planning the moves before acquisition
+gives similar detection results to adaptive placement.
+
+% \begin{notes}
+% \item Three sentences (review 3 Dec): designed receivers move in straight lines towards poorly illuminated regions, while random moves wander (median cosine between consecutive moves 0.89 vs 0.00; net displacement 26 vs 13\,mm over the same path length; Fig.~\ref{fig:paths}). They are not drawn to the unmodelled cube (5\,\% of positions within 30\,mm of M1, as for the scan as a whole). Examples with one or two source configurationss: Figs.~\ref{fig:paths-2} and~\ref{fig:paths-1} (Appendix~\ref{app:figures}).
+% \end{notes}
+% --- detailed notes before the 3 Dec review (numbers per strategy), kept for reference ---
+% \begin{notes}
+% \item \textbf{Message}: designed moves sweep straight on, towards poorly illuminated regions; they follow illumination, not the features, and are not drawn to the unmodelled cube.
+% \item Sensor paths over the final maps: Fig.~\ref{fig:paths} (4 shots, j30a start); Figs.~\ref{fig:paths-2}, \ref{fig:paths-1} (2 shots x48c, 1 shot j30b; Appendix~\ref{app:figures}).
+% \item Nine even-start runs per strategy, medians over sensors (range over runs): adaptive moves keep their direction (cosine between consecutive moves 0.89, 0.71--0.95) and end 26\,mm (23--30) from their start; random moves wander (cosine 0.00) and end 13\,mm (12--15) away, at the same path length (32 vs 34\,mm); pre-planned moves are straighter still (0.96, 32\,mm). Same picture from random starts.
+% \item Not drawn to the cube M1: 5.0\,\% of the adaptive positions (3.0--8.0\,\%) lie within 30\,mm of M1, as for the scan as a whole (4.9\,\%).
+% \item D4: detection does not follow the distance to the nearest point nor the number of source--receiver paths (log item 89, 4-shot runs; not rechecked on the balanced set).
+% \end{notes}
 % --- superseded notes (before 29 Nov; old names and unbalanced statistics), kept for reference ---
 % \item Sensor paths over the final maps (F9: 4 shots, j30a start; F9b 2 shots, x48c; F9c 1 shot, j30b): gradient-moved sensors sweep straight lines (cosine between consecutive moves 0.52--0.75), random ones wander (about 0).
 % \item The design is not attracted to the unmodelled cube (share of points within 30\,mm of M1 similar to the whole scan).
@@ -15,6 +47,10 @@
 % \item Possibly merge into 7.2 if space is short.
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\linewidth]{F9_paths_ad_j30a.pdf}
-\caption{\textbf{Where the sensors go, 4 shots} (best adaptive run, j30a start). (a) full scan, (b) static start, (c) random moves, (d) adaptive design. Adaptive sensors sweep straight lines and find D4; random moves stay near their start.}\label{fig:paths}
+% \caption{\textbf{Receiver trajectories, 4 source configurations} (best adaptive run, from a jittered start layout). (a) Full scan, (b) static start, (c) random moves, (d) adaptive design; panel titles give the features found at the 1\,\% false-indication rate and the false calls. Adaptive receivers sweep straight lines and find D4; random moves stay near their start.}
+\caption{\textbf{Thickness maps and receiver trajectories in scenario~(i) with four source
+% configurations.} Panels (b--d) share the same initial perturbed grid. The example
+configurations.} Panels (b--d) share the same initial jittered grid. The example
+shows the best adaptive run, with the full scan in (a) for comparison.}\label{fig:paths}
 \end{figure}
 

@@ -1,0 +1,85 @@
+% Build from this directory with pdflatex -jobname=F1_loop workflow.tex.
+% Input, wavefield and colour scale come from the poster. See plot_output.py for the output panel.
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{designblue}{HTML}{205997}
+\definecolor{designfill}{HTML}{EDF4FC}
+\definecolor{innerfill}{HTML}{F1F1F1}
+\definecolor{ink}{HTML}{222C38}
+\definecolor{muted}{HTML}{485665}
+\definecolor{bordergray}{HTML}{ABB7C4}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1mm,y=1mm,
+  every node/.style={text=ink,inner sep=0pt,font=\fontsize{8}{9.4}\selectfont},
+  title/.style={font=\bfseries\fontsize{9}{10.5}\selectfont},
+  boxtitle/.style={font=\bfseries\fontsize{8}{9.3}\selectfont},
+  detail/.style={text=muted,font=\fontsize{7}{8.4}\selectfont},
+  panelbox/.style={rounded corners=1.45mm,fill=white,draw=bordergray,line width=.45pt},
+  fwistep/.style={panelbox,rounded corners=.9mm},
+  flow/.style={draw=designblue,line width=.85pt,-{Stealth[length=1.7mm,width=1.28mm]}},
+]
+% Panels and background.
+\path[use as bounding box] (0,0) rectangle (160,48);
+\draw[rounded corners=2.1mm,fill=white,draw=designblue,line width=.85pt]
+  (25,1) rectangle (124.5,47);
+\draw[panelbox] (27,14) rectangle (44,36);
+\draw[panelbox,fill=innerfill] (47.5,10) rectangle (87.5,39.5);
+\draw[fwistep] (49,29.9) rectangle (86,34.7);
+\draw[fwistep] (49,24.4) rectangle (86,29.2);
+\draw[fwistep] (49,14.8) rectangle (86,23.7);
+\draw[panelbox,fill=designfill,draw=designblue] (91,15) rectangle (122,34.5);
+
+% Input and output show an example, while the centre uses general notation.
+\node[title,anchor=west] at (0,43.3) {Model input};
+\node[anchor=north west] at (0,38.2)
+  {\includegraphics[width=22mm]{initial-model.png}};
+\node[detail,anchor=north west,align=left] at (0,20)
+  {Initial model $\mathbf m_0^0$\\Initial positions $\mathbf p^0$};
+
+\node[title,anchor=west] at (127.5,43.3) {Model output};
+\node[anchor=north west] at (127.5,38.2)
+  {\includegraphics[width=32.5mm]{final-model-labelled.pdf}};
+\node[detail,anchor=north west,align=left] at (127.5,15.5)
+  {Thickness map\\and receiver paths};
+\node[detail,anchor=west] at (127.5,6) {4 mm};
+\node at (143.5,6) {\includegraphics[width=13mm,height=1.1mm]{thickness-scale.png}};
+\node[detail,anchor=east] at (160,6) {16 mm};
+
+% The outer design loop and the inner inversion loop.
+\node[title,text=designblue,anchor=west] at (28,43.3)
+  {Outer loop: experimental design ($T$ rounds)};
+\node[title,text=designblue,anchor=west] at (28.6,32.2) {Measure};
+\node[detail,anchor=west] at (28.6,28.8) {Data at $\mathbf p^t$};
+\node at (35.5,20.7) {\includegraphics[width=14mm]{measured-wavefield.png}};
+
+\node[boxtitle,text=muted,anchor=west] at (49.5,37.2) {FWI loop: $K$ updates};
+\node at (67.5,32.3) {Simulate waves};
+\node[font=\fontsize{7}{8.4}\selectfont] at (67.5,26.8) {Compare with measured data};
+\node at (67.5,21.5) {Update the model};
+\node[font=\fontsize{7}{8.4}\selectfont] at (67.5,17.9)
+  {$\mathbf m_{k+1}^{t}=\mathcal U_m\!\left(\mathbf m_k^t,\nabla_{\mathbf m}\mathcal L_{\mathrm{data}}\right)$};
+\node[detail] at (67.5,12.5) {Carry forward: $\mathbf m_{0}^{t+1}=\mathbf m_K^t$};
+
+\node[detail,font=\bfseries\fontsize{7}{8.4}\selectfont,text=designblue,align=center] at (106.5,28.8)
+  {Evaluate the design\\objective and update\\receiver positions};
+\node[font=\fontsize{7}{8.4}\selectfont] at (106.5,19.4)
+  {$\begin{aligned}
+    \mathbf g^t&=\nabla_{\mathbf p}\mathcal L_{\mathrm{design}}(\mathbf p^t),\\[-.5ex]
+    \mathbf p^{t+1}&=\mathcal U_p(\mathbf p^t,\mathbf g^t).
+  \end{aligned}$};
+
+\draw[flow] (22.2,26) -- (26.8,26);
+\draw[flow] (44.1,26) -- (47.3,26);
+\draw[flow] (87.6,26) -- (90.8,26);
+\draw[flow] (122.1,26) -- (127.3,26);
+\draw[flow,densely dashed,rounded corners=1.45mm] (106.5,14.8) -- (106.5,5.5)
+  -- (35.5,5.5) -- (35.5,13.8);
+\node[boxtitle,text=designblue,fill=white,inner xsep=2mm] at (71,5.5)
+  {Repeat at the new receiver positions};
+\end{tikzpicture}
+\end{document}

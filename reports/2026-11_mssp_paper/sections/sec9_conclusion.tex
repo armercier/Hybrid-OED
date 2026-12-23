@@ -1,10 +1,53 @@
 % Section 9: Conclusion. Bullets (29 Nov), one sentence each in the final text (5-7 sentences, no new numbers beyond
 % the headline ones; no significance language). Drawn from the discussion key points and Table tab:questions.
 \section{Conclusion}\label{sec:conclusion}
-\begin{notes}
-\item \textbf{What was done}: a differentiable adaptive sensor design, driven by a stochastic illumination criterion that needs neither the true model nor data at unmeasured positions, was taken from synthetic studies to laser-vibrometer data on a PMMA plate, with a Mindlin plate model calibrated on the scan and a dense scan replayed so that every strategy draws on the same data.
-\item \textbf{Q1, budget}: the design found more features than static layouts under all three budgets: from every start layout or as many with a movable array of 30 sensors, and more on average at equal scan time and inversion cost, where it gave the only complete maps. The gain shrinks as the budgets are equalised, and inverting the designed points once more at the end recovers what the staged inversion costs.
-\item \textbf{Q2, source}: from a well-spread start much of the detection gain comes from moving and measuring more; the design direction gives cleaner maps and gets the array out of a poor start; adapting to the data matches a best-case design computed beforehand, without needing a model of the plate before the scan.
-\item \textbf{Q3, when}: the design pays when measurements or channels are few and costly, when the start layout is poor, and for features near the detection limit; when scanning is cheap, a dense uniform scan is as good.
-\item \textbf{Open problems}: unmodelled features (the through-hole and the glued mass) are the main model error and spread further in sparse maps; criteria and models that contain them, a live closed loop on the robot, and other specimens and geometries are the next steps.
-\end{notes}
+% TODO: State the four main findings from Sections 8.2 and 8.3 explicitly in the conclusion.
+% 1. From well-spread initial layouts, measuring additional positions explains much of the gain in detection.
+% 2. Choosing the direction of movement is particularly useful when the initial receivers are clustered.
+% 3. Updating the design during acquisition appears most useful when the number of scan points is restricted.
+%    Revisit this interpretation once the pre-planned results for scenario (iii) are available.
+% 4. On this plate, a jittered grid of about 145 scan points gives comparable detection in a one-pass inversion.
+
+We developed a differentiable workflow for adaptive receiver placement in full-waveform
+inversion and compared three design objectives in a numerical study. For the laboratory
+study, we selected stochastic illumination because it allows us to choose the next scan
+points without knowing the true model or having recordings at these positions.
+
+Replaying a dense LDV scan of a PMMA plate, we detected more features on average with
+adaptive than with static layouts in all three scenarios. When we limited both strategies
+to 30 scan points and 100 FWI updates, the improvement was modest and mainly concerned
+% the shallowest hole. When we allowed the array to move and
+% measured at about 145 scan points, the benefit of choosing the direction of the moves
+D4, the hole with the smallest diameter. When we inverted all 30 scan points together in one pass, we detected more features
+on average with adaptive than with pre-planned layouts.
+
+When we allowed the array to move between rounds, the benefit of designing the moves
+depended on the initial layout. From well-spread layouts, random moves already gave
+% much of the improvement in detection over a static layout.
+% When the receivers were initially clustered, we detected all five features in all seven runs with adaptive moves and
+% in only one with random moves.
+much of the improvement in detection over a static layout. From clustered layouts,
+we detected all five features in all seven runs with adaptive moves, in six with
+pre-planned moves and in only one with random moves.
+
+On this plate, a sufficiently dense static grid gave comparable detection results.
+% Adaptive placement therefore appears most useful when the initial layout leaves parts
+% of the plate poorly sampled and the available scan time limits the number of additional
+% measurements. A next step is to test whether we can calibrate the Mindlin solver from
+Designing the receiver movements was particularly useful when the initial layout
+left parts of the plate poorly sampled. Updating the design during acquisition
+appears most useful when the number of scan points is restricted.
+A next step is to test whether we can calibrate the Mindlin solver from
+the first measurements and adapt the receiver positions during a live LDV scan on
+other specimens.
+
+% \begin{notes}
+% \item \textbf{What was done}: a differentiable adaptive receiver placement, driven by a stochastic illumination criterion that needs neither the true model nor data at unmeasured positions, was taken from synthetic studies to laser-vibrometer data on a PMMA plate, with a Mindlin plate model calibrated on the scan and a dense scan replayed so that every strategy draws on the same data.
+% \item \textbf{Q1, budget}: the design found more features than static layouts under all three budgets: from every start layout or as many with a movable array of 30 receivers, and more on average at equal scan time and inversion cost, where only the adaptive design detected all five features in a single run. The gain shrinks as the budgets are equalised, and inverting the designed points once more at the end recovers what the staged inversion costs.
+% \item \textbf{Q2, source}: from a well-spread start much of the detection gain comes from moving and measuring more; the design direction gives cleaner maps and gets the array out of a poor start; adapting to the data matches a design made before the scan when measurements are plentiful and beats it when they are scarce, without needing a model of the plate before the scan.
+% \item \textbf{Q3, when}: the design pays when measurements or channels are few and costly, when the start layout is poor, and for features near the detection limit; when scanning is cheap, a dense uniform scan is as good.
+% \item \textbf{Open problems}: the through-hole and the attached mass are the main sources of
+% forward-model error. Their thickness anomalies can extend beyond the features, especially
+% in reconstructions from fewer scan points. Next steps include limiting the spread of these
+% anomalies, testing a live closed loop on the robot, and studying other specimens and geometries.
+% \end{notes}

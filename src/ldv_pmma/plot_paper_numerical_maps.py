@@ -1,8 +1,8 @@
 """Paper figure F2b: numerical study maps (workshop example run, oed_single_full_autodiff/*.npz; no new computation).
-Panels lettered (c)-(g) because the paper shows this figure under the objective comparison (a, b), as one figure:
-(c) true model and initial acquisition (4 fixed sources, 30 receivers on a line); (d) fixed-layout reconstruction;
-(e) illumination, (f) waveform misfit, (g) oracle reconstructions with the receiver paths over the 5 design rounds;
-(f) legend. True model rebuilt from the run configuration (run_oed_multiseed.py:
+Panels (a)--(e) precede the statistical comparison (f, g) in the combined figure:
+(a) true wave-speed model and initial acquisition (4 fixed sources, 30 receivers on a line); (b) fixed-layout reconstruction;
+(c) illumination, (d) waveform misfit, (e) oracle reconstructions with the receiver paths over the 5 design rounds.
+The true wave-speed model is rebuilt from the run configuration (run_oed_multiseed.py:
 c_min 2100 m/s background, 55 mm square inclusion at c_max 3200 m/s centred at (-0.05, 0.05) m). Velocity in oslo;
 sources red and receivers gold (outside the colour map so they stay visible).
 
@@ -60,12 +60,12 @@ def main():
     mse_b = float(d["illumination"]["baseline_model_mse"])
     apply()
     fig, axs = plt.subplots(2, 3, figsize=(7.6, 5.4), sharex=True, sharey=True, layout="constrained")
-    panels = [("(c) true model, initial geometry", tm, rec0, None),
-              (f"(d) fixed layout\nMSE {mse_b:.0f}", base, rec0, None)]
+    panels = [("(a) true wave-speed model", tm, rec0, None),
+              (f"(b) fixed layout\nMSE {mse_b:.0f}", base, rec0, None)]
     for k, lab, *_ in METHODS:
         mse = float(d[k]["final_model_mse"])
         name = "oracle" if "Oracle" in lab else lab.lower()
-        panels.append((f"({'efg'[len(panels) - 2]}) {name}\nMSE {mse:.0f} ({100 * (mse - mse_b) / mse_b:+.1f} %)",
+        panels.append((f"({'cde'[len(panels) - 2]}) {name}\nMSE {mse:.0f} ({100 * (mse - mse_b) / mse_b:+.1f} %)",
                        d[k]["finally_inverted_model"], g2m(d[k]["receiver_trajectories"][-1]), g2m(d[k]["receiver_trajectories"])))
     for ax, (title, m, rec, tr) in zip(axs.flat, panels):
         im = ax.imshow(np.clip(m, vmin, vmax).T, origin="lower", extent=ext, cmap=SEQ_CMAP, vmin=vmin, vmax=vmax)

@@ -2,37 +2,148 @@
 % paper (paper/main.tex, Sec. 2 and App. A; reviewers found it clear), at journal length. Lab specifics (staged vs one-pass
 % inversion, batches, moving arrays, settings) are NOT here: Sec. 7.1 and Appendix A. Plate model: Sec. 5.
 \section{Differentiable adaptive design}\label{sec:method}
-\begin{notes}
-\item \textbf{Message}: acquisition design as a nested loop around a differentiable inversion: measure, invert for a few updates, move the sensors along the gradient of a design criterion, measure again. The criterion used in the lab (stochastic illumination) needs neither the true model nor data at unmeasured positions, and its gradient does not pass through the inversion.
-\item \textbf{2.1 Inversion} (as NeurIPS Sec.~2.1, generic): model $\mathbf m$, continuous sensor coordinates $\mathbf p\in\mathbb R^{2N_r}$, forward operator $\mathcal F_{\mathbf p}(\mathbf m)$ sampled at $\mathbf p$ (any differentiable wave solver: 2-D acoustic in Sec.~\ref{sec:numerical}, Mindlin plate in Sec.~\ref{sec:model}); misfit $\mathcal L_{\mathrm{data}}$ (Eq.~\ref{eq:fwi-loss}); $K$ updates per design iteration $t$ (Eq.~\ref{eq:fwi-update}); model carried over, $\mathbf m_0^{t+1}=\mathbf m_K^t$. Inner problem not converged: the design is optimised for a given inversion budget $K$.
-\item \textbf{2.2 Design objectives} (interchangeable, same loop): oracle model error (needs $\mathbf m^\star$; upper benchmark, synthetic only); waveform misfit at the new geometry (needs data where nothing is measured yet, differentiates through all $K$ updates); stochastic illumination (needs neither). Illumination in the main text (reviewer: move it from the appendix): Gauss--Newton diagonal $\mathrm{diag}(J^\top J)$ estimated with Rademacher probes and vector--Jacobian products (Eq.~\ref{eq:illum-estimate}), smoothed, scalarised as Eq.~\ref{eq:illumination} (uniformity + mean, $\beta=0.05$). Derivation (unbiasedness) in an appendix, as in NeurIPS App.~A.
-\item \textbf{2.3 Design update and differentiation paths}: $\mathbf p^{t+1}=\mathcal U_p(\mathbf p^t,\nabla_{\mathbf p}\mathcal L_{\mathrm{design}})$ (Eq.~\ref{eq:design-update}). Oracle and waveform misfit: reverse mode through the unrolled $K$ updates. Illumination: through the forward solver and its VJPs at the current model only, not through the inversion, hence a much smaller graph. Positions continuous, receivers sampled bilinearly; JAX.
-\item Coordinate optimiser Adam: its first step moves every coordinate by $\pm$ the learning rate (sign step); one sentence, it sets the step length of a move (used in Sec.~\ref{sec:lab-protocols}).
-\item Memory (1--2 sentences, general, no numbers): the design gradient sums over sources and probes, each term a full wave simulation; checkpointing each term (rematerialisation: recomputed in the backward pass instead of stored) keeps the memory within one GPU at the cost of extra computation, with identical gradients. An enabler, not a contribution. (Lab numbers, if wanted anywhere: 142\,GB in one graph $\to$ about 3\,GB on one 11\,GB GPU, $<10^{-5}$ relative difference; then in Sec.~\ref{sec:model} or App.~\ref{app:protocols}.)
-\item Not here (moved): staged vs one-pass inversion, batches and moving arrays (Sec.~\ref{sec:lab-protocols}); the second criterion $-\overline{\log(I+\varepsilon)}$, used only in side runs (Appendix~\ref{app:protocols}).
-\end{notes}
-% Draft equations (notation of the workshop paper), kept so that cross-references resolve.
-\begin{align}
-\mathcal L_{\mathrm{data}}(\mathbf m;\mathbf p)&=\bigl\|\mathcal F_{\mathbf p}(\mathbf m)-\mathbf d^{\mathrm{obs}}(\mathbf p)\bigr\|_2^2,
-\label{eq:fwi-loss}\\
-\mathbf m_{k+1}^{t}&=\mathcal U_m\!\bigl(\mathbf m_k^{t},\nabla_{\mathbf m}\mathcal L_{\mathrm{data}}(\mathbf m_k^{t};\mathbf p^{t})\bigr),\qquad k=0,\dots,K-1,
-\label{eq:fwi-update}
-\end{align}
-\begin{equation}
-\widehat{\mathbf I}=\frac{1}{S N_q}\sum_{s=1}^{S}\sum_{j=1}^{N_q}\bigl(J_s^\top\mathbf q_{s,j}\bigr)\odot\bigl(J_s^\top\mathbf q_{s,j}\bigr),
-\qquad J_s=\frac{\partial\mathcal F^{(s)}_{\mathbf p}}{\partial\mathbf m}\Big|_{\mathbf m_0^t},\quad
-\mathbf q_{s,j}\in\{\pm1/\sqrt{N_d}\}^{N_d},
-\label{eq:illum-estimate}
-\end{equation}
-\begin{align}
-\mathcal L_{\mathrm{illum}}(\mathbf p)&=\mathrm{Var}\!\left(\frac{\mathbf I}{\bar I}\right)-\beta\log\bar I,
-\label{eq:illumination}\\
-\mathbf p^{t+1}&=\mathcal U_p\!\bigl(\mathbf p^{t},\nabla_{\mathbf p}\mathcal L_{\mathrm{design}}(\mathbf p^{t})\bigr),
-\label{eq:design-update}
-\end{align}
-where $\mathbf I$ is $\widehat{\mathbf I}$ after a $3\times3$ smoothing and $\bar I$ its spatial mean, $S$ the number of sources, $N_q$ the number of probes per source and $N_d$ the number of data samples per source. (Notation: $I$ for illumination, because $h$ is the plate thickness and $D$, $Q$ are plate quantities in Sec.~\ref{sec:model}; the workshop paper used $h$, $D_s$, $Q$.)
+% \begin{notes}
+% \item \textbf{Message}: acquisition design as a nested loop around a differentiable inversion: measure, invert for a few updates, move the sensors along the gradient of a design criterion, measure again. The criterion used in the lab (stochastic illumination) needs neither the true model nor data at unmeasured positions, and its gradient does not pass through the inversion.
+% \item \textbf{2.1 Inversion} (as NeurIPS Sec.~2.1, generic): model $\mathbf m$, continuous sensor coordinates $\mathbf p\in\mathbb R^{2N_r}$, forward operator $\mathcal F_{\mathbf p}(\mathbf m)$ sampled at $\mathbf p$ (any differentiable wave solver: 2-D acoustic in Sec.~\ref{sec:numerical}, Mindlin plate in Sec.~\ref{sec:model}); misfit $\mathcal L_{\mathrm{data}}$ (Eq.~\ref{eq:fwi-loss}); $K$ updates per design iteration $t$ (Eq.~\ref{eq:fwi-update}); model carried over, $\mathbf m_0^{t+1}=\mathbf m_K^t$. Inner problem not converged: the design is optimised for a given inversion budget $K$.
+% \item \textbf{2.2 Design objectives} (interchangeable, same loop): oracle model error (needs $\mathbf m^\star$; upper benchmark, synthetic only); waveform misfit at the new geometry (needs data where nothing is measured yet, differentiates through all $K$ updates); stochastic illumination (needs neither). Illumination in the main text (reviewer: move it from the appendix): Gauss--Newton diagonal $\mathrm{diag}(J^\top J)$ estimated with Rademacher probes and vector--Jacobian products (Eq.~\ref{eq:illum-estimate}), smoothed, scalarised as Eq.~\ref{eq:illumination} (uniformity + mean, $\beta=0.05$). One sentence in the text: other weights $\beta$ and a second criterion were tested on the lab data with limited effect (Appendix~\ref{app:protocols}). Derivation (unbiasedness) in an appendix, as in NeurIPS App.~A.
+% \item \textbf{2.3 Design update and differentiation paths}: $\mathbf p^{t+1}=\mathcal U_p(\mathbf p^t,\nabla_{\mathbf p}\mathcal L_{\mathrm{design}})$ (Eq.~\ref{eq:design-update}). Oracle and waveform misfit: reverse mode through the unrolled $K$ updates. Illumination: through the forward solver and its VJPs at the current model only, not through the inversion, hence a much smaller graph. Positions continuous, receivers sampled bilinearly; JAX.
+% \item Coordinate optimiser Adam: its first step moves every coordinate by $\pm$ the learning rate (sign step); one sentence, it sets the step length of a move (used in Sec.~\ref{sec:lab-protocols}).
+% \item Memory (1--2 sentences, general, no numbers): the design gradient sums over sources and probes, each term a full wave simulation; checkpointing each term (rematerialisation: recomputed in the backward pass instead of stored) keeps the memory within one GPU at the cost of extra computation, with identical gradients. An enabler, not a contribution. (Lab numbers, if wanted anywhere: 142\,GB in one graph $\to$ about 3\,GB on one 11\,GB GPU, $<10^{-5}$ relative difference; then in Sec.~\ref{sec:model} or App.~\ref{app:protocols}.)
+% \item Not here (moved): staged vs one-pass inversion, batches and moving arrays (Sec.~\ref{sec:lab-protocols}); the second criterion $-\overline{\log(I+\varepsilon)}$, used only in side runs (Appendix~\ref{app:protocols}).
+% \end{notes}
+
+% The workflow starts from an initial material model and a layout of receiver positions. Its purpose is to improve
+% the reconstruction by deciding where to measure as data become available. Figure~\ref{fig:loop} shows the two
+The workflow starts from an initial estimate of the model parameters and an initial receiver layout.
+We reconstruct wave speed in the numerical study and plate thickness in the laboratory study.
+Figure~\ref{fig:loop} shows the two
+levels of the workflow. The inner loop uses the measured waveforms to update the model by full-waveform
+inversion (FWI). Between acquisition rounds, the outer loop uses a design objective to update the receiver
+positions. The next measurements are then taken at the updated positions, and the inversion continues from
+% the latest model. The outputs are the reconstructed material model and the sequence of receiver layouts used
+the latest model. The outputs are the final estimate of the model parameters and the sequence of receiver layouts used
+to obtain it.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F1_loop.pdf}
-\caption{\textbf{Concept.} Nested differentiable design loop (from the workshop paper), recoloured to the paper palette: measure at $\mathbf{p}^t$, $K$ FWI updates, evaluate the design objective, move the receivers along its gradient, measure again.}\label{fig:loop}
+% \caption{\textbf{Differentiable adaptive design.} In each of the $T$ rounds, we measure at $\mathbf p^t$ and perform $K$ FWI updates. Between rounds, we update the receiver positions using the gradient of the design objective and carry the updated model into the next inversion. The side panels show a laboratory example. In the output panel, colours show reconstructed thickness, grey lines show receiver paths, and circles mark the known locations of the four holes (D1--D4) and the attached mass (M1).}
+\caption{\textbf{Differentiable adaptive design.} Each round comprises a measurement step and $K$ FWI updates.
+The updated model is carried into the next round. In the laboratory example, grey lines
+trace the receiver paths and circles mark the holes D1--D4 and the attached mass M1.}\label{fig:loop}
 \end{figure}
+\FloatBarrier
+
+\subsection{Full-waveform inversion}
+
+Let $\mathbf m$ denote the discretised model parameters and $\mathbf p\in\mathbb R^{2N_r}$ the in-plane coordinates
+of $N_r$ receivers. The forward operator $\mathcal F_{\mathbf p}(\mathbf m)$ simulates wave propagation in
+$\mathbf m$ and samples the resulting waveforms at $\mathbf p$. We use a two-dimensional acoustic solver in
+the numerical study (Section~\ref{sec:numerical}) and a Mindlin plate solver for the laboratory data
+(Section~\ref{sec:model}). We use a squared $L_2$ waveform misfit to compare the simulated and measured
+data, as is common in FWI~\citep{virieux2009overview}. Other choices include misfits that treat phase and
+envelope differences separately~\citep{fichtner2008timefrequency}. The misfit used here is
+\begin{equation}
+\mathcal L_{\mathrm{data}}(\mathbf m;\mathbf p)
+=\bigl\|\mathcal F_{\mathbf p}(\mathbf m)-\mathbf d^{\mathrm{obs}}(\mathbf p)\bigr\|_2^2,
+\label{eq:fwi-loss}
+\end{equation}
+where $\mathbf d^{\mathrm{obs}}(\mathbf p)$ denotes the measured waveforms. The normalisation and regularisation
+used in each study are given in Table~\ref{tab:inversion-settings}.
+
+Within acquisition round $t$, the receiver positions $\mathbf p^t$ are fixed and the model is updated $K$ times.
+Starting from $\mathbf m_0^t$, the model optimiser $\mathcal U_m$ gives
+\begin{equation}
+\mathbf m_{k+1}^{t}
+=\mathcal U_m\!\bigl(\mathbf m_k^{t},
+  \nabla_{\mathbf m}\mathcal L_{\mathrm{data}}(\mathbf m_k^{t};\mathbf p^{t})\bigr),
+\qquad k=0,\ldots,K-1.
+\label{eq:fwi-update}
+\end{equation}
+The final model of the round becomes the starting model for the next one,
+$\mathbf m_0^{t+1}=\mathbf m_K^t$. The outer loop therefore works with the reconstruction available after
+a specified number of updates. The inversion can continue as further data are acquired.
+
+\subsection{Design objectives}
+
+% The design objective assigns a score to a receiver layout. In the numerical study, we compare three ways of
+% doing this within the same workflow leveraging the flexibility of our differentiable framework. The first compares the reconstructed model with the true model, the
+The design objective assigns a score to a receiver layout. We compare three objectives
+in the numerical study. The first compares the reconstructed model with the true model, the
+second compares simulated and observed waveforms, and the third estimates how sensitive the waveforms are
+to changes in the model.
+
+\paragraph{Oracle model error.}
+Where the true model $\mathbf m^\star$ is known, we can evaluate the reconstruction directly. The objective
+is the mean squared difference between $\mathbf m_K^t$ and $\mathbf m^\star$. The receiver positions enter
+through the $K$ inversion updates that produce $\mathbf m_K^t$. Since the true model is known in the numerical
+study, this objective serves as a benchmark for the other two.
+
+\paragraph{Waveform misfit.}
+Within FWI, the waveform misfit is used to update the model parameters at fixed receiver positions. As a design objective, we evaluate the same misfit (Eq.~\eqref{eq:fwi-loss}) after \(K\) FWI updates and use its gradient with respect to the receiver positions to adjust the layout. In the numerical study, the required observations can be simulated at each candidate layout. In a physical inspection, however, these observations are only available once the corresponding positions have been measured.
+
+\paragraph{Stochastic illumination.}
+% The third objective uses the current model to estimate where a change in the material would have an effect
+% on the recordings. A useful layout should be sensitive to changes throughout the region of interest, with
+% few areas where a change would have little effect. For source $s$, let $J_s$ be the derivative of the predicted
+A local change in plate thickness may have a strong effect on the waveforms recorded at
+some receiver positions and very little effect at others. We refer to the spatial distribution
+of the sensitivity of the recordings to such changes as illumination. We seek a layout
+for which changes throughout the region of interest affect the recordings.
+
+For source $s$, let $J_s$ be the derivative of the predicted
+waveforms with respect to the model. The diagonal entries of $J_s^\top J_s$ give the squared data sensitivity
+% to each model parameter. We estimate this diagonal with random probes~\citep{bekas2007diagonal},
+to each model parameter. Computing the sensitivity of every data sample to every model
+parameter would be expensive. We therefore estimate this diagonal with random probes~\citep{bekas2007diagonal},
+\begin{equation}
+\widehat{\mathbf I}
+=\frac{1}{S N_q}\sum_{s=1}^{S}\sum_{j=1}^{N_q}
+  (J_s^\top\mathbf q_{s,j})\odot(J_s^\top\mathbf q_{s,j}),
+\qquad
+J_s=\left.\frac{\partial\mathcal F^{(s)}_{\mathbf p}}{\partial\mathbf m}\right|_{\mathbf m=\mathbf m_{\mathrm{ref}}}.
+\label{eq:illum-estimate}
+\end{equation}
+Here $S$ is the number of sources, $N_q$ is the number of probes per source, and $\odot$ denotes elementwise
+multiplication. The entries of each Rademacher probe $\mathbf q_{s,j}$ are independently drawn from
+$\{ -1/\sqrt{N_d},+1/\sqrt{N_d}\}$, where $N_d$ is the number of data samples per source. The expectation of
+% the squared product is the corresponding Gauss--Newton diagonal divided by $N_d$. Automatic differentiation
+the squared product is the diagonal of $J_s^\top J_s$ divided by $N_d$. For the squared misfit in
+Eq.~\eqref{eq:fwi-loss}, $2J_s^\top J_s$ is the Gauss--Newton approximation to the
+Hessian for source $s$~\citep{griewank2008evaluating}. Automatic differentiation~\citep{baydin2018automatic}
+gives each product $J_s^\top\mathbf q_{s,j}$ directly, without constructing $J_s$. We evaluate illumination at
+the latest available estimate of the model parameters, $\mathbf m_{\mathrm{ref}}$, which is held fixed while
+the receiver positions are updated.
+
+We smooth $\widehat{\mathbf I}$ with a $3\times3$ spatial filter and denote the resulting field by $\mathbf I$
+and its spatial mean by $\bar I$. The design objective is
+\begin{equation}
+\mathcal L_{\mathrm{illum}}(\mathbf p)
+=\mathrm{Var}\!\left(\frac{\mathbf I}{\bar I}\right)-\beta\log\bar I,
+\qquad \beta=0.05.
+\label{eq:illumination}
+\end{equation}
+The first term favours uniform sensitivity across the model, while the second favours stronger sensitivity on
+average. The calculation uses simulated sensitivities at the current model, so it requires neither the true
+model nor recordings at unmeasured positions. This is the objective we use for the laboratory study.
+Appendix~\ref{app:protocols} reports checks with other weights and a second illumination criterion.
+
+\subsection{Receiver update}
+
+We treat the receiver coordinates as continuous and sample the simulated wavefield by bilinear interpolation.
+For any of the three objectives, the coordinate optimiser $\mathcal U_p$ updates the positions using
+\begin{equation}
+\mathbf p^{t+1}
+=\mathcal U_p\!\bigl(\mathbf p^{t},\nabla_{\mathbf p}\mathcal L_{\mathrm{design}}(\mathbf p^{t})\bigr).
+\label{eq:design-update}
+\end{equation}
+% We compute the gradients by automatic differentiation in JAX and use Adam for the designed moves. The oracle
+We differentiate the wave simulation in JAX, as in other differentiable wave
+solvers~\citep{stanziola2023jwave}. For the FWI gradient, reverse-mode automatic
+differentiation gives the same result as applying the adjoint of the discretised
+forward operator linearised about the current model~\citep{griewank2008evaluating,herrmann2023waveform}.
+We update the receiver positions with Adam~\citep{kingma2015adam}. The oracle
+and waveform objectives differentiate through the $K$ inversion updates. For illumination, differentiation
+passes through the wave solver and its sensitivity calculation.
+% Table~\ref{tab:settings} gives the receiver update settings for the laboratory strategies. We use checkpointing
+Table~\ref{tab:settings} gives the receiver update settings for the laboratory strategies. We use checkpointing~\citep{griewank2000revolve}
+to recompute intermediate quantities during the backward pass, reducing memory use enough to run on a single GPU (RTX 2080 Ti, 11 GB VRAM).

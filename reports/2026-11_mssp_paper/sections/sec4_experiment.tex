@@ -1,16 +1,76 @@
 % Section 4: Laboratory experiment. Kept simple (29 Nov, user); full acquisition settings in Table tab:acquisition (App. A).
 % Facts: ldv_processing_log.md items 0-2, step 1; figures F4, A1, A2.
 \section{Laboratory experiment}\label{sec:experiment}
-\begin{notes}
-\item \textbf{Message}: one plate, five known features, one dense scan that every strategy draws on; everything that produces a result is blind to the features, whose positions serve only for scoring.
-\item Specimen (Fig.~\ref{fig:specimen}): 10\,mm PMMA plate, four PZT sources bonded on the back; after a pristine scan, three blind holes (D1, D2, D4, the last the smallest), a through-hole (D3) and a glued steel cube (M1). Dimensions in the caption and drawing (Fig.~\ref{fig:drawing}).
-\item Waves: 40\,kHz excitation; mainly the flexural mode A0 ($\lambda\approx25$\,mm), which the model of Sec.~\ref{sec:model} describes.
-\item Measurement: 3-D scanning laser vibrometer on a robot (Fig.~\ref{fig:specimen}c), out-of-plane velocity $v_z$; defect scan on a 3\,mm grid, 6418 points, about 7\,h per shot. Settings in Table~\ref{tab:acquisition}.
-\item Shots, neutral wording: S1 is driven in every acquisition (fault in the excitation script), so the four shots are S1, S1+S2, S1+S3, S1+S4; the model drives exactly the same transducers. Two- and one-shot sets: S1, S1+S3 and S1+S3 alone (farthest pair, chosen without the features).
-\item The plate moved between the pristine and the defect scan (registered on the direct waves), so the defect scan is inverted on its own, without subtracting the pristine one.
-\item About 10\,\% of the points are dropouts (noise level), excluded everywhere; the strategies of Sec.~\ref{sec:lab-protocols} cannot use them either.
-\end{notes}
+% \begin{notes}
+% \item \textbf{Message}: one plate, five known features, one dense scan that every strategy draws on; everything that produces a result is blind to the features, whose positions serve only for scoring.
+% \item Specimen (Fig.~\ref{fig:specimen}): 10\,mm PMMA plate, four PZT sources bonded on the back; after a pristine scan, three blind holes (D1, D2, D4, the last the smallest), a through-hole (D3) and a glued steel cube (M1). Dimensions in the caption and drawing (Fig.~\ref{fig:drawing}).
+% \item Waves: 40\,kHz excitation; mainly the flexural mode A0 ($\lambda\approx25$\,mm), which the model of Sec.~\ref{sec:model} describes.
+% \item Measurement: 3-D scanning laser vibrometer on a robot (Fig.~\ref{fig:specimen}c), out-of-plane velocity $v_z$; defect scan on a 3\,mm grid, 6418 points, about 7\,h per shot. Settings in Table~\ref{tab:acquisition}.
+% \item Shots: four shots, each firing a fixed combination of the transducers (Table~\ref{tab:acquisition}); the model fires the same ones. Two- and one-shot sets chosen without the features (farthest transducer pair).
+% \item The defect scan is inverted on its own, without subtracting a baseline (the intact-plate scan serves only for the model choices and starting values, Sec.~\ref{sec:model}).
+% \item About 10\,\% of the points are dropouts (noise level), excluded everywhere; the strategies of Sec.~\ref{sec:lab-protocols} cannot use them either.
+% \end{notes}
+
+The numerical study shows that adaptive receiver placement can improve the reconstruction and that
+illumination can guide the receiver placement without requiring prior knowledge of the true wave-speed model. We now test
+% whether this benefit carries over to guided-wave measurements on a plate. To compare acquisition strategies
+% on the same specimen, we made a single dense laser Doppler vibrometer (LDV) scan and replayed it as described
+% below.
+whether this benefit carries over to guided-wave measurements on a plate. We acquire one
+dense scan with a laser Doppler vibrometer (LDV). To replay an inspection, we extract
+the recordings at the positions selected by each strategy as the inversion proceeds.
+This allows us to compare the strategies on the same specimen without repeating the scan.
+
+% The specimen was a \SI{10}{mm} thick polymethyl methacrylate (PMMA) plate resting on foam supports
+% (Fig.~\ref{fig:specimen}). We introduced five features: three blind holes (D1, D2 and D4), a through-hole (D3),
+% and a steel cube bonded to the back face (M1). The scan acquired after these changes provides the data for the
+% laboratory study. We invert these measurements without baseline subtraction.
+
+The specimen is a \SI{10}{mm} thick polymethyl methacrylate (PMMA) plate resting on foam supports. It contains three blind holes (D1, D2 and D4), a through-hole (D3) and a steel cube bonded to the back face (M1).
+
+Four piezoelectric transducers bonded to the back of the plate excite guided waves. Each source configuration
+specifies which transducers are excited together at each scan point. The excitation is
+centred at \SI{40}{kHz}, and the recorded wavefield is dominated by $A_0$, the fundamental
+flexural Lamb mode \citep[ch.~8]{graff1975wave}. At this frequency, its wavelength is about
+\SI{25}{mm}. We simulate this mode with the Mindlin solver described in Section~\ref{sec:model}.
+A robot positions the 3-D scanning LDV above the front face, and we use the
+out-of-plane component of the measured velocity. Table~\ref{tab:defect-scan} summarises the scan settings.
+
+To assess the influence of the number of source configurations, we repeat the comparisons using subsets of one and two source configurations from the dense scan.
+% We also repeat the comparisons using one or two source configurations from the dense
+% scan. Both subsets include the configuration in which S1 and S3 fire together, with S3 the transducer farthest from S1.
+% The two-configuration subset also includes S1 alone. The same source combinations are used in the
+% simulations.
+
+Receiver positions are the coordinates selected by each strategy. Scan points are the locations
+where LDV measurements are available. In the replay, we assign each receiver the recording at the nearest usable
+% scan point. All strategies therefore draw on the same measurements. About ten per cent of the scan points
+scan point. About ten per cent of the scan points
+were rejected because of noise and are therefore unavailable to all acquisition strategies.
+We exclude the known feature locations from the design and inversion and use them to score the reconstructed thickness maps.
+Section~\ref{sec:lab-protocols} describes the replay comparisons, and Table~\ref{tab:acquisition} gives the
+full acquisition and preprocessing settings.
+
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F4_specimen.pdf}
-\caption{\textbf{Specimen.} (a) Front face (LDV side), positions from the scan centre O; (b) photo of the plate, top-down through the transparent PMMA, resampled into the same frame (homography on 9 control points, residuals $\le 2$\,mm) and annotated; (c) laboratory setup: 3-D scanning laser vibrometer on a robot above the plate (on foam supports), the white sheet marks the scan area, the three green beams converging on one scan point are drawn for illustration. Specimen: 10\,mm PMMA plate (900$\times$835\,mm), four PZT sources (10$\times$10$\times$7\,mm blocks, back face), blind holes D1, D2 (10\,mm) and D4 (8\,mm) 6\,mm deep from the back, through-hole D3 (10\,mm), glued steel cube M1 (10\,mm, back); dashed outlines = back face. Full drawing in Appendix Fig.~\ref{fig:drawing}.}\label{fig:specimen}
+% \caption{\textbf{Specimen.} (a) Front face (LDV side), positions from the scan centre O; (b) photo of the plate, top-down through the transparent PMMA, resampled into the same frame (homography on 9 control points, residuals $\le 2$\,mm) and annotated; (c) laboratory setup: 3-D scanning laser vibrometer on a robot above the plate (on foam supports), the white sheet marks the scan area, the three green beams converging on one scan point are drawn for illustration. Specimen: 10\,mm PMMA plate (900$\times$835\,mm), four PZT sources (10$\times$10$\times$7\,mm blocks, back face), blind holes D1, D2 (10\,mm) and D4 (8\,mm) 6\,mm deep from the back, through-hole D3 (10\,mm), glued steel cube M1 (10\,mm, back); dashed outlines = back face. Full drawing in Appendix Fig.~\ref{fig:drawing}.}
+\caption{\textbf{PMMA plate and LDV setup.} (a) View from the LDV side, with the origin at the scan
+centre. Dashed outlines indicate features on the back face. (b) Photograph aligned
+with the coordinates in (a). (c) The green lines illustrate the laser beams converging
+at a scan point. Figure~\ref{fig:drawing} gives the specimen dimensions.}\label{fig:specimen}
 \end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{Main acquisition settings for the defect scan.}\label{tab:defect-scan}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Component & Setting \\ \midrule
+Specimen & PMMA plate, $900\times835\times10$\,mm, supported on foam \\
+Excitation & Four bonded piezoelectric transducers, Ricker pulse centred at \SI{40}{kHz} \\
+Source configurations & S1 alone, and S1 fired together with S2, S3 or S4 \\
+Measurement & Robot-mounted 3-D scanning LDV, out-of-plane velocity used, 20 repeats averaged per point and source configuration \\
+Scan grid & 6418 scan points over $297\times195$\,mm, with \SI{3}{mm} spacing \\
+Scan time & About \SI{7}{h} per source configuration \\
+\bottomrule
+\end{tabularx}
+\end{table}

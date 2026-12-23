@@ -1,15 +1,132 @@
 % Section 3: Numerical study. Source: workshop results (oed_multiseed_full_autodiff_results), remat study (src/remat/README.md).
-\section{Numerical study}\label{sec:numerical}
-\begin{notes}
-\item 2-D acoustic, 30 receivers, 10 seeds, fixed sensor count; improvement of the final model MSE over the fixed layout: oracle 18.6\,\%, illumination 16.7\,\%, waveform misfit 9.4\,\%, each in 10/10 seeds (F2). Illumination close to the oracle without true model or extra data: the objective taken to the lab.
-\item Example run (F2b): true model, fixed-layout and designed reconstructions, receiver paths (MSE 3449 / 3024 / 3040 / 2668).
-\item Cost figure and CPU/GPU benchmark dropped (25 Nov, user): the NeurIPS implementation did not use rematerialisation, so the comparison is not a result of this paper. Rematerialisation is described briefly in Sec.~\ref{sec:method}.
-\item Runtimes from the GPU rerun (26 Nov, user): F2(b) shows the GPU + rematerialisation rerun of the same 10 seeds (\texttt{remat\_results/multiseed\_gpu}), i.e.\ the implementation used in the lab. One sentence in the text: the study was rerun on one GPU with rematerialisation and gives the same improvements (to 0.3\,\%; whole study 22\,min). Per run: fixed layout 9.8\,s (mean), illumination 37--41\,s, oracle 40--42\,s, waveform misfit 43--44\,s; the three objectives cost about the same, about 4--4.6$\times$ the fixed layout (CPU: 2.2--3$\times$; compilation weighs more in the short fixed run).
-\item Reviewer points (NeurIPS) to address here: $\beta$ sweep, variance over seeds, scaling (answered by the lab plate: $626\times518$ grid, real data).
-\end{notes}
+\section{Numerical study on the design objectives}\label{sec:numerical}
+% \begin{notes}
+% \item 2-D acoustic, 30 receivers, 10 seeds, fixed sensor count; improvement of the final model MSE over the fixed layout: oracle 18.6\,\%, illumination 16.7\,\%, waveform misfit 9.4\,\%, each in 10/10 seeds (F2). Illumination close to the oracle without true model or extra data: the objective taken to the lab.
+% \item Example run (F2b): true model, fixed-layout and designed reconstructions, receiver paths (MSE 3449 / 3024 / 3040 / 2668).
+% \item Cost figure and CPU/GPU benchmark dropped (25 Nov, user): the NeurIPS implementation did not use rematerialisation, so the comparison is not a result of this paper. Rematerialisation is described briefly in Sec.~\ref{sec:method}.
+% \item Runtimes from the GPU rerun (26 Nov, user): F2(b) shows the GPU + rematerialisation rerun of the same 10 seeds (\texttt{remat\_results/multiseed\_gpu}), i.e.\ the implementation used in the lab. One sentence in the text: the study was rerun on one GPU with rematerialisation and gives the same improvements (to 0.3\,\%; whole study 22\,min). Per run: fixed layout 9.8\,s (mean), illumination 37--41\,s, oracle 40--42\,s, waveform misfit 43--44\,s; the three objectives cost about the same, about 4--4.6$\times$ the fixed layout (CPU: 2.2--3$\times$; compilation weighs more in the short fixed run).
+% \item Reviewer points (NeurIPS) to address here: variance over seeds, scaling (answered by the lab plate: $620\times520$ grid, real data). The $\beta$ question is answered on the lab data (Appendix~\ref{app:protocols}, ``Criterion weight and second criterion''), pointed to from Sec.~\ref{sec:method}.
+% \end{notes}
+
+The numerical study tests whether different design objectives can be implemented within the same differentiable
+acquisition and inversion workflow, and how the choice of objective affects the reconstruction. We compare
+% the three objectives of Section~\ref{sec:method} with a fixed receiver layout. We simulate wave propagation
+% with a two-dimensional acoustic solver on a model containing a square inclusion with higher wave speed
+% than the background.
+the three objectives of Section~\ref{sec:method} with a static receiver layout. We first
+consider a two-dimensional acoustic problem for which we know the true wave-speed model
+and can simulate observations at arbitrary receiver positions. The model contains a
+square inclusion with a higher wave speed than the background.
+The four source positions are fixed, and the 30 receivers start along a single diagonal, giving the static
+layout limited spatial coverage. We use this starting geometry to examine how each design objective
+redistributes the receivers.
+We repeat the comparison ten times with the same true wave-speed model and initial estimate. Each repetition
+uses different perturbations of the initial receiver positions and a different FWI source sequence, shared across
+all methods in that repetition. The illumination probes also vary between repetitions. Both the static and adaptive
+layouts use 100 FWI updates in total.
+% For the adaptive layouts, these updates are divided into five rounds of 20. In the illumination runs, we design
+% the layout before simulating the observations and running the FWI updates for that round, using the initial
+% estimate of the model parameters in the first round and the estimate carried forward in later rounds. We assess
+For the adaptive layouts, we divide these updates into five rounds of 20. We assess
+the final reconstruction by the mean squared error (MSE) in wave speed relative to the true wave-speed model.
+The FWI settings are listed in Table~\ref{tab:inversion-settings}.
+
+Figure~\ref{fig:numerical}(a--e) shows how the three objectives redistribute the receivers from the same initial
+% diagonal and how the reconstructions differ in one example. The fixed layout recovers the location of the
+diagonal and how the reconstructions differ in one example. The static layout recovers the location of the
+inclusion, but the reconstructed wave speed also varies in parts of the domain
+where the background is uniform. With adaptive placement, the receiver paths differ between objectives,
+and the reconstructions show less pronounced variations away from the inclusion. All three adaptive layouts
+reduce the MSE in this example.
+
+The same pattern holds across the ten repetitions, with each objective reducing MSE relative to its paired
+% fixed layout (Fig.~\ref{fig:numerical}f). The mean reductions are 18.6\,\% for the oracle, 16.7\,\% for stochastic
+static layout (Fig.~\ref{fig:numerical}f). The mean reductions are 18.6\,\% for the oracle, 16.7\,\% for stochastic
+illumination, and 9.4\,\% for waveform misfit. The reduction with waveform misfit is smaller on average but
+varies less across the ten runs. Its standard deviation is 4.3 percentage points, compared with 8.6 for
+illumination. The waveform misfit objective favours layouts that give a closer fit to the observed waveforms
+after 20 FWI updates. In this nonlinear, ill-posed inverse problem, different wave-speed models can explain
+the same data to a similar degree, so a closer waveform fit can still yield a less accurate reconstruction.
+
+These MSE reductions come at the cost of updating the receiver positions. Figure~\ref{fig:numerical}(g)
+compares them with the total runtime on one GPU, including JAX compilation. Illumination is the fastest of the three adaptive strategies on average, taking about 37\,s compared
+with 41\,s for the oracle and 43\,s for waveform misfit. The static layout takes about 10\,s. Although the three adaptive strategies have similar runtimes, they differ more substantially in their memory requirements. Both the waveform misfit and the oracle objectives require differentiation through the FWI updates, so memory consumption can increase with the number of updates per design round. Illumination avoids this additional differentiation and requires only 2.4\,GiB of peak GPU memory in our numerical study, compared with 5.9\,GiB for waveform misfit.
+
+% For the laboratory study, the choice of objective also depends on what data are available when the layout
+% is designed. Both waveform misfit and illumination can score a layout without knowing the true wave-speed
+% model. Waveform misfit still needs observations at the candidate receiver positions, which we generate in the
+% numerical study. Illumination uses simulated sensitivities at the current estimate and can therefore be evaluated
+% before any measurements at the candidate positions are available. We therefore use illumination with the Mindlin
+% plate solver in the laboratory study. Its larger mean reduction in MSE and lower computational cost relative to
+% waveform misfit in the numerical study also favour this choice.
+
+Stochastic illumination thus provides a larger reduction in reconstruction error than the waveform misfit objective while requiring less memory and computation time. We therefore select it for the laboratory study in Section~\ref{sec:lab-design}. 
+
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth]{F2_numerical.pdf}\\[2mm]
-\includegraphics[width=0.85\linewidth]{F2b_numerical_maps.pdf}
-\caption{\textbf{Numerical study} (2-D acoustic, 30 receivers, 10 seeds). (a) Paired improvement of the final model MSE over the fixed layout (illumination 16.7\,\%, waveform misfit 9.4\,\%, oracle 18.6\,\%, each 10/10); (b) the same against the total runtime per run on one GPU (RTX 2080 Ti, with rematerialisation, JAX compilation included; fixed layout about 10\,s, designs 37--44\,s). (c--g) Example run: (c) true model with the fixed sources and the initial receiver line; (d) fixed-layout reconstruction; (e--g) reconstructions after 5 design rounds with the receiver paths, for illumination, waveform misfit and the oracle; MSE change relative to (d).}\label{fig:numerical}
+\includegraphics[width=0.85\linewidth]{F2b_numerical_maps.pdf}\\[2mm]
+\includegraphics[width=\linewidth]{F2_numerical.pdf}
+% \caption{\textbf{Numerical study} (2-D acoustic, 30 receivers, 10 seeds). (a--e) Example run: (a) true wave-speed model with the fixed sources and the initial receiver line; (b) fixed-layout reconstruction; (c--e) reconstructions after 5 design rounds with the receiver paths, for illumination, waveform misfit and the oracle. MSE changes are relative to (b). (f) Paired reduction in final wave-speed MSE over the fixed layout (illumination 16.7\,\%, waveform misfit 9.4\,\%, oracle 18.6\,\%, each 10/10; diamonds show the mean and bars show one standard deviation). (g) The same reductions against total runtime per run on one GPU (RTX 2080 Ti, with checkpointing and JAX compilation included).}
+\caption{\textbf{Comparison of the three design objectives.} (a--e) True and reconstructed wave-speed
+% models for one initial layout. Changes in MSE are relative to the fixed layout in (b).
+models for one initial layout. Changes in MSE are relative to the static layout in (b).
+(f) Each point represents a paired comparison for one seed. Diamonds and error bars
+show the mean and one standard deviation. (g) Total runtime includes JAX compilation,
+inversion and design on a single RTX 2080 Ti GPU.}\label{fig:numerical}
 \end{figure}
 
+% --- Previous Section 3 prose (before the flow revision) ---
+% The numerical study tests whether different design objectives can be implemented within the same differentiable
+% acquisition and inversion workflow, and how the choice of objective affects the reconstruction. We compare
+% the three objectives of Section~\ref{sec:method} with a fixed receiver layout. We simulate wave propagation
+% with a two-dimensional acoustic solver on a model containing a square inclusion with higher wave speed
+% than the background.
+% % Previous wording: The four source positions are fixed, and the 30 receivers start along a diagonal.
+% % Here a poor starting layout is purposely chosen to show the effect of the design objectives.
+% The four source positions are fixed, and the 30 receivers start along a single diagonal, giving the fixed
+% layout limited spatial coverage. We use this starting geometry to examine how each design objective
+% redistributes the receivers.
+% We repeat the comparison for ten random seeds, using the same starting receiver positions and source sequence
+% for all methods within each repetition. Both the fixed and adaptive layouts use 100 FWI updates in total.
+% For the adaptive layouts, these updates are divided into five rounds of 20. We assess the final reconstruction
+% by the mean squared error (MSE) in wave speed relative to the true wave-speed model. The FWI settings are
+% listed in Table~\ref{tab:inversion-settings}.
+%
+% In the illumination runs, we design the layout at the start of each round, before simulating the observations
+% and running the corresponding FWI updates. The first layout update therefore uses the initial estimate of
+% the model parameters. Later updates use the estimate carried forward from the preceding round.
+%
+% Figure~\ref{fig:numerical}(a--e) shows the reconstructions and receiver paths for one run of each objective. The fixed layout
+% recovers the location of the inclusion, but the reconstructed wave speed also varies in parts of the domain
+% where the background is uniform. With adaptive placement, the receiver paths differ between objectives,
+% and the reconstructions show less pronounced variations away from the inclusion. All three adaptive layouts
+% reduce the MSE in this example.
+%
+% % Previous wording: Across the ten seeds (Fig.~\ref{fig:numerical}a), each objective reduces the MSE relative to
+% % the corresponding fixed layout.
+% Each objective reduces the MSE relative to the corresponding fixed layout in all ten runs
+% (Fig.~\ref{fig:numerical}f). The mean reductions are 18.6\,\% for the oracle, 16.7\,\% for stochastic
+% illumination, and 9.4\,\% for waveform misfit. The reduction with waveform misfit is smaller on average but
+% varies less across the ten runs. Its standard deviation is 4.3 percentage points, compared with 8.6 for
+% illumination. The waveform misfit objective assumes that receiver layouts
+% producing a better data fit after a finite FWI block also produce velocity models closer to the true
+% model. This assumption is not guaranteed in a nonlinear, ill-posed inverse problem.
+%
+%
+% Both waveform misfit and illumination can score a layout without knowing the true wave-speed
+% model. Waveform misfit still needs observations at the candidate receiver positions, which we generate in the
+% numerical study. Illumination uses simulated sensitivities at the current estimate and can therefore be evaluated
+% before any measurements at the candidate positions are available.
+%
+% Figure~\ref{fig:numerical}(g) compares these reductions with the total runtime on one GPU, including JAX
+% compilation. Illumination is the fastest of the three adaptive strategies on average, taking about 37\,s compared
+% with 41\,s for the oracle and 43\,s for waveform misfit. The fixed layout takes about 10\,s.
+% % Previous wording: Here, the differences in compute time are small. However, both the oracle and waveform
+% % misfit objectives require differentiating through the wave solver and the FWI updates, which can be expensive
+% % for large-scale problems in terms of compute and memory usage.
+% The runtime differences between the adaptive strategies are modest in this example. Illumination avoids
+% differentiating through the FWI updates, which can become costly as the problem size grows. In these runs,
+% peak GPU memory was 2.4\,GiB for illumination and 5.9\,GiB for waveform misfit.
+%
+% We use illumination in the laboratory study because it gives a larger mean reduction in MSE than waveform misfit
+% at lower computational cost and does not require any prior knowledge of the true wave-speed model. It also transfers to the Mindlin plate solver, where it can be evaluated without
+% recordings at the proposed receiver positions.

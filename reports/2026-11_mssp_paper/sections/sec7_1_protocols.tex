@@ -2,87 +2,137 @@
 % Facts: reports/2026-11_specimen/ldv_processing_log.md (items 30-31, 39-40, 50, 55, 59-62, 81, 89, 93, 96, 104-115)
 % and reports/2026-11_mssp_paper/notes/run_list.md. Figure: src/ldv_pmma/plot_strategies.py -> F11_strategies.
 
-\subsection{Acquisition strategies}\label{sec:lab-protocols}
+% To assess whether adaptive receiver placement improves feature detection (Q1), we compare
+% adaptive and static layouts under three operational scenarios with different constraints on
+% the number of receivers, scan points and FWI updates. To investigate where any improvement
+% comes from (Q2), we also consider random receiver movements and layouts designed before
+% acquisition. Finally, we examine how the benefit of adaptive placement depends on the initial
+% receiver layout, the number of source configurations and the spatial sampling density (Q3).
+% We compare adaptive and static receiver layouts under three operational scenarios
+% (Fig.~\ref{fig:strategies}). We first ask whether moving a fixed number of receivers
+% improves feature detection (Q1). We then limit the number of scan points and, finally,
+% the number of FWI updates to assess how much of the improvement comes from additional
+% measurements or inversion updates (Q2).
+To assess whether adaptive receiver placement improves feature detection (Q1), we compare
+adaptive and static receiver layouts under three operational scenarios (Fig.~\ref{fig:strategies}).
+To investigate where the improvement comes from (Q2), we progressively restrict the number
+of scan points and FWI updates. We also compare adaptive placement with random moves
+and pre-planned layouts.
 
-Every strategy is replayed on the dense scan of Section~\ref{sec:experiment}: when a strategy asks for a position, it
-receives the recording of the nearest scanned point, and nothing else. All strategies thus draw on the same data and
-differ only in where they measure and how they turn their measurements into a map. A layout of 30 points costs about
-\SI{2}{min} of scanning per shot, against about \SI{7}{h} for the dense scan.
+\subsection{Operational scenarios}\label{sec:lab-protocols}
 
-The strategies differ in three choices (Fig.~\ref{fig:strategies}).
-\begin{description}
-\item[What is limited.] Either the \emph{scan time}: 30 points in total, measured at once or in three batches of
-  ten. Or the \emph{number of sensors}: 30 sensors that are moved and measured at five successive positions, which
-  amounts to about 145 measured positions. The first mode corresponds to a scan whose cost is the number of points;
-  the second to an array with a fixed number of channels that can be repositioned, as in the numerical study.
-\item[How the points are chosen.] \emph{Static}: a fixed layout (regular, jittered or random), measured as laid out.
-  \emph{Random}: the sensors are moved in random directions, with the step lengths of the adaptive run.
-  \emph{Pre-planned}: the points are designed before measuring, on the background model; since this model is
-  calibrated on the full defect scan, it is a best case that would not be available before an inspection.
-  \emph{Adaptive}: the points are designed between measurements, on the model inverted from the data so far, with the
-  illumination criterion of Section~\ref{sec:method}.
-\item[How the final map is made.] \emph{One-pass}: all data at once, 100 updates, as for the dense scan.
-  \emph{Staged}: the inversion runs in rounds as the data arrive, the model carried from round to round, 100 updates
-  in total. A moving array inverts in each round only its current 30 positions; batches of points invert all points
-  measured so far. Adaptive designs need the staged form during the scan, because each design step uses an
-  intermediate model; their points can afterwards be inverted again in one pass.
-\end{description}
-A strategy is named by its two choices, point choice $|$ final inversion, for example adaptive $|$ staged.
+% Figure~\ref{fig:strategies} shows how the three scenarios differ in the number of scan points
+% and FWI updates. We replay each strategy on the dense LDV scan as described in
+% Section~\ref{sec:experiment}. Measuring 30 points takes about \SI{2}{min} per source configuration, compared
+% with about \SI{7}{h} for the dense scan.
+
+% Although the LDV measures one position at a time, we can emulate a receiver array by
+% selecting a set of recordings from the dense scan. To move the array, we select the
+% recordings at the new receiver positions. In a \emph{one-pass inversion}, all selected
+% recordings are available from the first FWI update. In a \emph{staged inversion}, we
+% update the thickness map after each acquisition round.
+We replay the different layouts using the 6418 scan points of the dense LDV scan
+(Section~\ref{sec:experiment}). To put the acquisition time in perspective, sampling
+the same area at five points per $A_0$ wavelength in each direction at \SI{40}{kHz}, which ensures a high accuracy wavefield sampling, 
+would require about 2400 points. Resulting in a scan time of about \SI{2.6}{h} per source configuration for this grid. However, measuring 30 points takes only about \SI{2}{min} per source configuration, already providing a significant time saving.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F11_strategies.pdf}
-\caption{\textbf{How points are placed, and what each case holds equal} (runs with four shots). (a) Moving array, case (i): 30 sensors measured at five successive positions, each step along the design direction on the current model (adaptive moves); random moves use the same step lengths in random directions (Fig.~\ref{fig:paths}). (b) Batches of ten, cases (ii) and (iii): the first batch is measured as laid out, the next two are moved by the design (arrows, from the planned to the measured position) on the model inverted from the batches before. Grey circles: the five features, for orientation only. (c) Protocol of each case, designed run vs its baseline: M, points measured; I, inversion updates; D, design step; block widths proportional to points and updates. Right: totals, the larger one in bold. Pre-planned runs compute D before the scan on the background model; random runs replace D by a random step.}\label{fig:strategies}
+% \caption{\textbf{Operational scenarios.} Examples of (a) a moving array and (b) acquisition in
+% three batches for four source configurations. Grey circles mark the five features for orientation.
+% (c) Sequence of measurements, FWI updates and design steps for the adaptive and static layouts.
+% M10 denotes ten new scan points and I33 denotes 33 FWI updates. In the staged inversions
+% of scenarios~(ii) and~(iii), successive FWI blocks use data from 10, 20 and 30 scan points.}
+% \caption{\textbf{Receiver placement and inversion in the three scenarios.} (a) Receiver trajectories
+% and (b) successive batches of scan points for four source configurations. Grey circles
+% mark the features. (c) Each measurement block counts new scan points. In scenarios~(ii)
+% and~(iii), each FWI block uses all measurements acquired so far.}\label{fig:strategies}
+\caption{\textbf{Acquisition and inversion in the three scenarios.}
+Each measurement block gives the number of points measured in that round.
+Some positions are revisited in scenario~(i). The dashed block in scenario~(ii)
+denotes the additional one-pass inversion.}\label{fig:strategies}
 \end{figure}
 
-The results are organised as three comparisons, from the most to the least permissive, each against a baseline that
-shares its budget (Fig.~\ref{fig:strategies}c). Case (i), \emph{equal inversion cost, more scan time}: the moving
-array (adaptive $|$ staged) against static $|$ one-pass, with the same number of sensors and 100 inversion updates on
-both sides, but about five times the scan time. Case (ii), \emph{equal scan time, more inversion cost}: adaptive $|$
-one-pass against static $|$ one-pass, both with 30 points, the adaptive points being inverted again in one pass after
-the staged inversion of the scan. Case (iii), \emph{equal scan time and inversion cost}: adaptive $|$ staged against
-static $|$ staged, the static layout measured in the same three batches with the same staged inversion; this is the
-adaptive design as it is actually run. Each step removes a possible source of advantage. Random moves and the
-pre-planned designs indicate how much of a difference is due to the design direction and how much to adapting to the
-data. Every comparison uses the same three start layouts (rc30, regular; j30a and j30b, jittered) with four, two and
-one shots, i.e.\ nine pairs of runs from the same start layout and shot setting. Further runs of case (i) from three
-random start layouts (x48a, x48b, x48c) test whether a design gets out of a poor start (Section~\ref{sec:case-i}). The
-positions visited by the moving arrays, about 145, inverted in one pass against a static layout of the same size, are
-reported in Appendix~\ref{app:figures}; the settings are listed in Appendix~\ref{app:protocols}.
+\paragraph{Scenario (i). Fixed receiver budget.}
+% We emulate an array of 30 receivers that can be repositioned between acquisition rounds
+% We reposition the array of 30 receivers between acquisition rounds
+% (Fig.~\ref{fig:strategies}a). After each round, we update the thickness map using only the
+% current receiver positions. The illumination criterion evaluated on this map guides the next
+% move. Over five rounds, the array samples about 145 distinct points. The static array remains
+% at its initial 30 positions. Both strategies use 100 FWI updates (Fig.~\ref{fig:strategies}c).
+We emulate an array of 30 receivers by selecting the corresponding recordings from
+the dense scan. After each round, we update the thickness map using only that round's
+recordings and use the resulting illumination to reposition the receivers for the next
+round. Over five rounds, the moving array samples about 145 distinct points, compared
+with 30 for the static array. Both strategies use 100 FWI updates.
 
-Not every point choice is run in every case. Random moves appear in case (i) only. There, the array moves and measures
-about 145 positions, and random moves of the same step lengths separate the effect of moving and measuring more from
-that of the design direction. In cases (ii) and (iii) only 30 points are measured: choosing the second and third
-batches at random gives a static layout of 30 random points, inverted in one pass in case (ii) and in three stages in
-case (iii). The first is the static baseline with a random layout, as the random start layouts x48a--c already provide;
-the second is the static $|$ staged baseline itself, which measures the layout in the same three batches without a
-design. A random control would therefore repeat a baseline. Pre-planned points appear in case (ii) only, as
-pre-planned $|$ one-pass. A pre-planned design is computed before the scan, on the background model, and needs no
-intermediate model; its natural final inversion is a single pass, with the same scan time and the same inversion cost
-as static $|$ one-pass. It thus already meets the budget of case (iii), apart from the design computation done before
-the scan, and a staged inversion would only add the cost of staging, which the method does not require.
+\paragraph{Scenario (ii). Fixed acquisition budget.}
+% We now limit both strategies to 30 scan points. For the adaptive scan, we divide the initial
+% layout into three batches of ten. We measure the first batch at the planned positions
+% (black dots in Fig.~\ref{fig:strategies}b) and use the resulting thickness map to adjust the
+% positions of the second batch. The arrows link each planned position (open circle) to the
+% scan point where we take the measurement (filled circle). We then update the thickness map
+% using all 20 scan points and adjust the positions of the third batch in the same way.
 
-% Wording rule (29 Nov, user): no significance language. Wording follows the pairs: none worse = "more, or as many, from every
-% start layout"; mixed favourable = "more on average"; mixed unfavourable = "fewer on average". p-values only in appendix tables.
-\paragraph{Reporting.} Each designed strategy is compared with its baseline on the nine pairs of runs from the same
-start layout and shot setting. The figures show absolute values, the mean of the nine
-runs and the runs themselves; Table~\ref{tab:precision-main} gives the mean paired gains and the number of pairs in
-which the designed strategy is better, the same or worse. With nine pairs per comparison the study is descriptive: a
-result is read from the size of the difference, its consistency over the pairs and the number of complete maps (maps in which all five features are found), not from
-a significance test (sign tests are listed for reference in Appendix~\ref{app:figures}).
+% The three stages use 33, 33 and 34 FWI updates on the data from 10, 20 and 30 scan points,
+% respectively (Fig.~\ref{fig:strategies}c). After the scan, we invert all 30 points together
+% in a further 100 updates. For the static layout, only this one-pass inversion is needed.
+% We thus test whether adapting the scan point positions improves defect detection for a fixed number of measurements.
+We now limit both strategies to 30 scan points. We acquire the adaptive layout in
+three batches of ten, keeping the first ten positions as planned. After each batch,
+we update the thickness map using all recordings acquired so far. The illumination
+computed from this map guides the placement of the next batch.
 
-Figures~\ref{fig:funnel} and~\ref{fig:precision} and Table~\ref{tab:precision-main} summarise the three cases;
-Sections~\ref{sec:case-i} to~\ref{sec:case-iii} discuss them in turn.
+This staged inversion takes 100 FWI updates. To compare the two layouts with all
+30 scan points available from the start, we then invert each layout in one pass
+using 100 updates. Only the adaptive layout requires the preceding staged inversion.
 
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth]{F10d_bars.pdf}
-\caption{\textbf{Inspection outcome: detection, false calls and distance to the full scan.} Cases, placement modes and baselines as in Fig.~\ref{fig:strategies}; strategies named point choice $|$ final inversion (Sec.~\ref{sec:lab-protocols}); each case shows its own baseline (static $|$ one-pass for (i) and (ii), static $|$ staged for (iii)). Bars: mean over nine runs, the start layouts rc30, j30a and j30b at 4, 2 and 1 shots (value at the foot of or above the bar); markers: the individual runs, by shot setting. (a) Features found (of 5) at a fixed false-indication rate of 1\,\% (Sec.~\ref{sec:scoring}); above the bars, maps in which all five are found. (b) False calls: connected regions with an anomaly $a=|h-\SI{10}{mm}|>2$\,mm inside the scoring area that touch no 20\,mm feature zone (a region reaching into a zone belongs to that feature); two runs are off the scale (arrows: random moves 16, case (iii) adaptive 8 false calls) but included in the means. (c) RMS difference between the map and the 4-shot full-scan map (Fig.~\ref{fig:fullscans}a) over the scoring area. In (b) and (c) lower is better. At 1 shot the moving arrays of case (i) and their static baseline start from layouts with 24--27 effective points (dropouts in scan file 3), the batch designs of cases (ii) and (iii) from new 30-point layouts; hence the two static $|$ one-pass bars differ. Paired gains and tests: Table~\ref{tab:precision-main}.}\label{fig:funnel}
-\end{figure}
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth]{F10d_bars_pr.pdf}
-\caption{\textbf{Detection metrics: recall and precision} at one amplitude threshold, $a>2$\,mm, for the runs of Fig.~\ref{fig:funnel} (same bars, markers and baselines). (a) Recall, expressed as features found (of 5): features with $a>2$\,mm within 8\,mm of their centre; above the bars, maps in which all five are found at this threshold. (b) Precision: found/(found + false calls), with false calls as in Fig.~\ref{fig:funnel}b; 1 for a map without false calls.}\label{fig:precision}
-\end{figure}
-\begin{table}[!htbp]\centering\small
-\caption{\textbf{Paired gains behind Figs.~\ref{fig:funnel} and~\ref{fig:precision}}: mean difference over the nine same-start pairs, oriented so that positive favours the designed strategy (fewer false calls, smaller RMS to the full scan); in brackets, pairs better/same/worse. Fixed 2\,mm rule and descriptive sign tests: Tables~\ref{tab:funnel} and~\ref{tab:precision} (Appendix~\ref{app:figures}).}\label{tab:precision-main}
-\setlength{\tabcolsep}{3pt}\footnotesize
-\input{tables/T_precision_main}
-\end{table}
+\paragraph{Scenario (iii). Fixed acquisition and inversion budgets.}
+% We use the same adaptive measurements as in scenario~(ii) and retain the thickness map
+% obtained at the end of the staged inversion. We also measure the static layout in three
+% batches of ten and apply the same staged inversion. Both strategies thus use 30 scan points
+% and 100 FWI updates. The adaptive strategy also requires two design steps.
+% and 100 FWI updates. These fixed acquisition and inversion budgets exclude the computation required
+% to select the second and third batches.
+
+% To assess the contribution of the design direction, we repeat scenario~(i) with random moves
+% of the same lengths as the adaptive moves. In scenarios~(i) and~(ii), we also compare with
+% receiver positions designed before acquisition using the background calibrated on the full
+% scan. This gives the pre-planned design access to calibration data that may be unavailable
+% in practice.
+We retain the adaptive thickness map obtained before the additional one-pass inversion
+in scenario~(ii). For the static layout, we now use the same staged inversion with
+three batches of ten. Both strategies therefore use 30 scan points and 100 FWI updates.
+The cost of selecting the next batch is additional.
+
+To isolate the effect of the direction of movement (Q2), we repeat scenario~(i) with
+random moves of the same lengths. In scenarios~(ii) and~(iii), each batch
+adds new scan points, so there are no receiver trajectories to match.
+
+In scenarios~(i) and~(ii), we also ask whether it helps to update the design during
+acquisition. For comparison, we plan all receiver positions in advance using the
+background calibrated on the full scan. Such calibration data may be unavailable in
+practice. In scenario~(iii), we restrict the comparison to the adaptive and static
+layouts to assess the gain when both use the same staged inversion.
+
+% For each scenario, we pair runs by initial layout and set of source configurations. Three well-spread
+% layouts (one regular and two perturbed grids) and three sets of source configurations (four, two and
+% layouts (one regular and two jittered grids) and three sets of source configurations (four, two and
+% one) give nine pairs per comparison. In scenario~(i), we also test three clustered
+% initial layouts. Appendix~\ref{app:protocols} gives the settings.
+% To assess how the results depend on the initial receiver layout and the number of
+% source configurations (Q3), we pair runs with the same layout and source configurations.
+% To investigate under which conditions adaptive receiver placement is beneficial (Q3),
+% we examine the effects of the initial receiver layout, the number of source configurations
+% and the spatial sampling density. We pair runs with the same initial layout and source
+% configurations.
+% One regular and two jittered grids, each with four, two or one source configuration,
+% give nine pairs per comparison. In scenario~(i), we also test three clustered initial
+% layouts (Appendix~\ref{app:protocols}).
+To investigate under which conditions adaptive receiver placement is beneficial (Q3),
+we pair runs with the same initial receiver layout and source configurations.
+One regular and two jittered grids, each with four, two or one source configuration,
+give nine pairs per comparison. In scenario~(i), we also test three clustered initial
+layouts (Appendix~\ref{app:protocols}). To assess whether the benefit of adaptive
+placement depends on the number of scan points, we also compare layouts with
+approximately 145 scan points (Appendix~\ref{app:figures}, Table~\ref{tab:visited}).

@@ -1,0 +1,115 @@
+% Appendix C: full Mindlin system and discretisation (review 3 Dec, user: reference for reading). Source: src/elastic/mindlin.py,
+% src/ldv_pmma/calibrate_pristine.py, invert_thickness.py.
+\section{Mindlin plate equations and discretisation}\label{app:mindlin}
+
+\paragraph{Equations.} The component form of Eq.~\eqref{eq:mindlin} is given below.
+Table~\ref{tab:mindlin-notation} defines the notation and units.
+\begin{align}
+\rho h\,\dot v &= \partial_x Q_x+\partial_y Q_y+f, \label{eq:mindlin-v}\\
+\tfrac{\rho h^3}{12}\,\dot\Omega_x &= \partial_x M_{xx}+\partial_y M_{xy}-Q_x, \qquad
+\tfrac{\rho h^3}{12}\,\dot\Omega_y = \partial_x M_{xy}+\partial_y M_{yy}-Q_y, \label{eq:mindlin-omega}\\
+\dot M_{xx} &= D\,(\partial_x\Omega_x+\nu\,\partial_y\Omega_y), \qquad
+\dot M_{yy} = D\,(\nu\,\partial_x\Omega_x+\partial_y\Omega_y), \qquad
+\dot M_{xy} = \tfrac{1-\nu}{2}\,D\,(\partial_y\Omega_x+\partial_x\Omega_y), \label{eq:mindlin-m}\\
+\dot Q_x &= \kappa G h\,(\partial_x v+\Omega_x), \qquad
+\dot Q_y = \kappa G h\,(\partial_y v+\Omega_y), \label{eq:mindlin-q}
+\end{align}
+The elastic moduli and Poisson's ratio follow from the P- and S-wave speeds and the density of PMMA
+($v_p=2730$\,m/s, $v_s=1340$\,m/s, $\rho=1180$\,kg/m$^3$, all speeds multiplied by the velocity scale $s$ of the
+calibration). The mass and rotary inertia per unit area and the bending and shear stiffnesses vary with the
+local thickness $h(\mathbf x)$ of Eq.~\eqref{eq:thickness}. The vibrometer
+measures $v$ on the front face. The shear correction is chosen so that the flexural branch of the Mindlin dispersion
+relation has the exact Rayleigh--Lamb A0 phase velocity of the 10\,mm plate at 40\,kHz ($\kappa=0.892$, against
+Mindlin's $\pi^2/12$); the two then agree to 0.1\,\% over 20--80\,kHz.
+
+\begin{table}[!htbp]
+\centering
+\caption{Notation for the Mindlin plate equations.}
+\label{tab:mindlin-notation}
+\begin{tabularx}{\linewidth}{@{} l X l @{}}
+\toprule
+Symbol & Quantity & Unit \\
+\midrule
+$v$ & Out-of-plane velocity & m/s \\
+$\boldsymbol\Omega$ & Rotation rates of the mid-surface normal & rad/s \\
+$\mathbf M$ & Bending and twisting moments per unit width & N\,m/m \\
+$\mathbf Q$ & Transverse shear forces per unit width & N/m \\
+$f$ & Transverse source force per unit area & N/m$^2$ \\
+\addlinespace
+$h$, $\rho$ & Local thickness and density & m, kg/m$^3$ \\
+$\rho h$, $\rho h^3/12$ & Mass and rotary inertia per unit mid-surface area & kg/m$^2$, kg \\
+$E$, $G$ & Young's modulus and shear modulus & Pa \\
+$\nu$, $\kappa$ & Poisson's ratio and shear correction factor & dimensionless \\
+$D$ & Bending stiffness, $Eh^3/[12(1-\nu^2)]$ & N\,m \\
+$\kappa Gh$ & Transverse shear stiffness per unit width & N/m \\
+\addlinespace
+$\mathbf x=(x,y)$, $t$ & Mid-surface position and time & m, s \\
+$\partial_t$, $\nabla$ & Time derivative (denoted by an overdot) and in-plane gradient & s$^{-1}$, m$^{-1}$ \\
+$\boldsymbol\varepsilon(\boldsymbol\Omega)$ &
+Symmetric gradient, $[\nabla\boldsymbol\Omega+(\nabla\boldsymbol\Omega)^{\mathsf T}]/2$ &
+rad/(m\,s) \\
+$\nabla\!\cdot\boldsymbol\Omega$ & In-plane divergence of the rotation rates & rad/(m\,s) \\
+$\mathbf I$ & $2\times2$ identity tensor & dimensionless \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Discretisation.} Staggered grid of 1\,mm spacing ($620\times520$ nodes for the defect scan): $v$, $M_{xx}$,
+$M_{yy}$ and the material at the nodes $(i,j)$; $\Omega_x$, $Q_x$ at $(i-\frac12,j)$; $\Omega_y$, $Q_y$ at
+$(i,j-\frac12)$; $M_{xy}$ at $(i-\frac12,j-\frac12)$.
+
+The explicit leapfrog scheme advances the fields in two stages. First, Eqs.~\eqref{eq:mindlin-v}
+and \eqref{eq:mindlin-omega} use the moments and shear forces at time $n\Delta t$ to advance
+$v$ and $\boldsymbol\Omega$ from time $(n-\tfrac12)\Delta t$ to $(n+\tfrac12)\Delta t$.
+For example, at an interior point the $x$ component of Eq.~\eqref{eq:mindlin-omega} gives
+the rotation rate before damping,
+\begin{equation*}
+\begin{aligned}
+\Omega_{x,i-\frac12,j}^{n+\frac12}
+={}&\Omega_{x,i-\frac12,j}^{n-\frac12}
++\frac{\Delta t}{J_{x,i-\frac12,j}}
+\biggl[
+  \frac{M_{xx,i,j}^{n}-M_{xx,i-1,j}^{n}}{\Delta x}\\
+&\hspace{9em}
++\frac{M_{xy,i-\frac12,j+\frac12}^{n}-M_{xy,i-\frac12,j-\frac12}^{n}}{\Delta y}
+-Q_{x,i-\frac12,j}^{n}
+\biggr],
+\end{aligned}
+\end{equation*}
+where $J_{x,i-\frac12,j}$ is the arithmetic mean of $\rho h^3/12$ at nodes $(i-1,j)$ and $(i,j)$,
+and $\Delta x$ and $\Delta y$ are the grid spacings. In the second stage,
+Eqs.~\eqref{eq:mindlin-m} and \eqref{eq:mindlin-q} use the updated velocity and rotation rates
+to advance the moments and shear forces to time $(n+1)\Delta t$. These enter the first stage
+of the next step.
+
+The time step is 0.6 times the stability limit of the P-wave speed. Losses are represented by
+mass-proportional damping between the two stages, $v,\Omega\leftarrow(1-a\,\Delta t)\,v,\Omega$
+with $a=2\pi f_0/Q$, $f_0=40$\,kHz. The model area covers the scan area and the sources with a 30\,mm margin and a
+60-cell sponge in which all fields are multiplied by $\exp[-0.05\,(d/60)^2]$ each step, $d$ the depth into the sponge;
+it absorbs the waves leaving the area, whose real edges lie farther away and reflect only after the 800\,\textmu s
+window. Sources: vertical point forces, distributed bilinearly over the four nearest nodes, driven by a broadband
+Ricker pulse (centre 45\,kHz) whose spectrum the source-signature filters reshape (Sec.~\ref{sec:model}). PZT blocks:
+added mass on their $10\times10$\,mm footprint. Receivers: $v$ interpolated bilinearly at the scan points, then
+resampled in time to the data. The thickness parameter $m$ lives on a 3\,mm grid over the scan area and is
+interpolated bilinearly onto the 1\,mm grid; outside the scan area $h=10$\,mm. The solver is written in JAX, so the
+gradients with respect to $m$ (inversion) and to the receiver positions (design) are obtained by automatic
+differentiation, with checkpointing of the time loop (Sec.~\ref{sec:method}).
+
+\paragraph{Representation of the through-hole.} Figure~\ref{fig:d3-models} compares how the two forward models
+represent the through-hole D3. In the Salvus mesh, the plate elements whose centroids lie inside the hole are removed
+through the full thickness, which leaves a stepped void on the 2\,mm element grid. The Mindlin plate model cannot
+represent a void. In the as-built model, D3 is a patch at the lower thickness limit $h_{\min}=1$\,mm, set on the
+3\,mm parameter grid and interpolated onto the 1\,mm grid, so its edges are ramps rather than free edges. The
+reconstructed thickness map shows a wider and shallower low-thickness region, with a minimum of 2.5\,mm. Six scan
+points inside the hole were not identified as lacking a plate surface and were therefore used in the inversion.
+The Salvus model has no receivers at these points.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{FS_d3_models.pdf}
+\caption{\textbf{Through-hole D3 in the two forward models}, within 14\,mm of its planned centre. (a) Salvus mesh,
+top layer: white, plate elements; black, removed elements. (b) Mindlin plate model with the as-built features and
+(c) reconstructed thickness map from the full scan, both on the 1\,mm grid. (d) Thickness along $x$ through the
+planned centre; the shaded band marks the hole. Red circle: 10\,mm hole at its planned position; dashed circle:
+6\,mm zone without Salvus receivers; open circles and crosses: scan points used in the inversion and excluded as
+lacking a plate surface.}\label{fig:d3-models}
+\end{figure}

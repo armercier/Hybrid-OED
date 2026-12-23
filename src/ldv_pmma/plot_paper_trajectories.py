@@ -1,6 +1,7 @@
 """Paper figure F9: thickness maps and sensor paths for one start (default j30a, 4 shots): full-scan reference, static start,
 random moves (same step lengths) and adaptive design. Diverging colour map centred on the nominal 10 mm (red thinner,
-blue thicker); as-built features outlined for reading only. Panel notes give the v3 scores (scores_v3.json).
+blue thicker); as-built features outlined for reading only. Panel notes: features found at the 1 % false-indication rate
+and false calls at 2 mm (the paper metrics; was scores_v3 found / false indications until 3 Dec).
 
 Usage:  python src/ldv_pmma/plot_paper_trajectories.py [--start j30a] [--prefix ad_ rn_ ''] [--full v3]
 Output: reports/2026-11_mssp_paper/figures/F9_paths_<adaptive tag>.{pdf,png}
@@ -21,6 +22,8 @@ from matplotlib.colors import TwoSlopeNorm
 from matplotlib.patches import Circle, Rectangle
 
 from score_inversions import INV, PREP, thickness
+from plot_funnel import found
+from plot_precision import pr_scores
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "reports" / "2026-11_mssp_paper" / "figures"
@@ -32,7 +35,7 @@ def main():
     ap.add_argument("--start", default="j30a")
     ap.add_argument("--prefix", nargs=3, default=["ad_", "rn_", ""], help="adaptive, random, static tag prefixes")
     ap.add_argument("--full", default="v3")
-    ap.add_argument("--label", default="4 shots", help="setting named in the panel titles")
+    ap.add_argument("--label", default="4 configurations", help="setting named in the panel titles")
     a = ap.parse_args()
     S = json.loads((INV / "scores_v3.json").read_text())
     geo = json.loads((PREP / "geometry.json").read_text())
@@ -60,11 +63,16 @@ def main():
             ax.scatter(P[0, :, 0], P[0, :, 1], s=9, color="white", edgecolors=INK, lw=0.6, zorder=4)
             ax.scatter(P[-1, :, 0], P[-1, :, 1], s=12, color=INK, zorder=4)
         elif tag != a.full:
-            sub = np.load(REPO / st["subset"]) if st.get("subset") else None
-            keep = sub["keep"] if sub is not None else None
+            sp_ = REPO / st["subset"] if st.get("subset") else None
+            if sp_ is not None and sp_.exists():
+                keep = np.load(sp_)["keep"]
+            else:                  # subset files live on eegdevtest only; result.npz keeps the measured-point mask
+                keep = None
             if keep is not None:
                 Q = R[keep] - O
-                ax.scatter(Q[:, 0], Q[:, 1], s=12, color=INK, zorder=4)
+            else:                  # the static start is the start layout of the adaptive run (its recorded start points)
+                Q = np.array(json.loads((INV / ad / "settings.json").read_text())["trajectory"][0]["start_mm"]) - O
+            ax.scatter(Q[:, 0], Q[:, 1], s=12, color=INK, zorder=4)
         for n, (d, x, y) in D.items():
             p = Circle((x, y), d["diameter_mm"] / 2) if n.startswith("D") else Rectangle((x - 5, y - 5), 10, 10)
             p.set(fill=False, ec="#111111", lw=1.0, ls="-", zorder=5); ax.add_patch(p)
@@ -72,7 +80,8 @@ def main():
                 ax.text(x + 7, y + 7, n, fontsize=8, color=INK, zorder=6,
                         bbox=dict(fc="white", ec="none", alpha=0.7, pad=0.8))
         s = S[tag]
-        ax.set_title(f"{title}\nfound {s['found']}/5, false indications {s['false_alarm']}", fontsize=8.5, loc="left", color=INK)
+        f1 = int(found(tag, geo["scatter"]["defects"], O)[0]); fc = pr_scores([tag])[tag]["false"]
+        ax.set_title(f"{title}\nfound {f1}/5 (1 % rate), false calls {fc}", fontsize=8.5, loc="left", color=INK)
         ax.set_xlim(R[:, 0].min() - O[0] - 3, R[:, 0].max() - O[0] + 3)
         ax.set_ylim(R[:, 1].min() - O[1] - 3, R[:, 1].max() - O[1] + 3)
         ax.tick_params(labelsize=8, colors=INK); ax.set_xticks([-100, -50, 0, 50, 100])
