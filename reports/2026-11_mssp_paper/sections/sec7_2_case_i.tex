@@ -12,11 +12,17 @@
 % show the individual runs and the bars their mean. We first compare the number of features
 % detected at a false-indication rate of 1\,\% with that obtained for the static layout in
 % each scenario (Fig.~\ref{fig:funnel}a). Table~\ref{tab:precision-main} in
-Figure~\ref{fig:funnel} compares the inspection results for the three scenarios.
-The markers show individual runs and the bars their mean. We first consider the
-number of features detected at a false-indication rate of 1\,\%
-(Fig.~\ref{fig:funnel}a). Table~\ref{tab:precision-main} in
-Appendix~\ref{app:figures} gives the paired differences.
+% Previous version
+% Figure~\ref{fig:funnel} compares the inspection results for the three scenarios.
+% The markers show individual runs and the bars their mean. We first consider the
+% number of features detected at a false-indication rate of 1\,\%
+% (Fig.~\ref{fig:funnel}a). Table~\ref{tab:precision-main} in
+% Appendix~\ref{app:figures} gives the paired differences.
+Figure~\ref{fig:funnel} compares the inspection results for the three operational
+scenarios. We first consider the number of features detected at a false-indication
+rate of 1\,\%, the number of false calls and the agreement with the full-scan
+thickness map. Table~\ref{tab:precision-main} in Appendix~\ref{app:figures}
+gives the paired differences between strategies.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F10d_bars.pdf}
@@ -41,14 +47,20 @@ one source configuration.}\label{fig:funnel}
 \end{figure}
 
 
-In scenario~(i), moving the receivers adaptively increases the mean number of features
-detected from 3.3 to 4.1 out of five. We detect more features in six of the nine runs and
-the same number in the remaining three. The difference mainly concerns the through-hole D3
+% Previous version
+% In scenario~(i), moving the receivers adaptively increases the mean number of features
+% detected from 3.3 to 4.1 out of five. We detect more features in six of the nine runs and
+% the same number in the remaining three. The difference mainly concerns the through-hole D3
 % and the shallowest hole D4. While we detect D3 in all nine adaptive runs, we detect D4 in
-and D4, the hole with the smallest diameter. While we detect D3 in all nine adaptive runs, we detect D4 in
-only two. On average, the adaptive layouts also give fewer false calls and thickness maps
+% and D4, the hole with the smallest diameter. While we detect D3 in all nine adaptive runs, we detect D4 in
+% only two. On average, the adaptive layouts also give fewer false calls and thickness maps
 % closer to the full-scan thickness map (Fig.~\ref{fig:funnel}b,c). Planning the moves
-closer to the full-scan thickness map (Fig.~\ref{fig:funnel}b,c).
+% closer to the full-scan thickness map (Fig.~\ref{fig:funnel}b,c).
+In scenario~(i), moving the receivers adaptively increases the mean number of features
+detected from 3.3 to 4.1 out of five. The improvement mainly concerns the through-hole
+D3 and D4, the hole with the smallest diameter. Compared with the static layout,
+adaptive placement also gives fewer false calls and better agreement with the
+full-scan thickness map (Fig.~\ref{fig:funnel}b,c).
 % before acquisition gives similar results.
 
 % \begin{notes}

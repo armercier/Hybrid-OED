@@ -31,10 +31,22 @@ and pre-planned layouts.
 % recordings at the new receiver positions. In a \emph{one-pass inversion}, all selected
 % recordings are available from the first FWI update. In a \emph{staged inversion}, we
 % update the thickness map after each acquisition round.
-We replay the different layouts using the 6418 scan points of the dense LDV scan
-(Section~\ref{sec:experiment}). To put the acquisition time in perspective, sampling
-the same area at five points per $A_0$ wavelength in each direction at \SI{40}{kHz}, which ensures a high accuracy wavefield sampling, 
-would require about 2400 points. Resulting in a scan time of about \SI{2.6}{h} per source configuration for this grid. However, measuring 30 points takes only about \SI{2}{min} per source configuration, already providing a significant time saving.
+% We replay the different layouts using the 6418 scan points of the dense LDV scan
+% (Section~\ref{sec:experiment}). To put the acquisition time in perspective, sampling
+% the same area at five points per $A_0$ wavelength in each direction at \SI{40}{kHz}, which ensures a high accuracy wavefield sampling,
+% would require about 2400 points. Resulting in a scan time of about \SI{2.6}{h} per source configuration for this grid. However, measuring 30 points takes only about \SI{2}{min} per source configuration, already providing a significant time saving.
+% We replay the different acquisition strategies using the 6418 scan points of the dense
+% LDV scan (Section~\ref{sec:experiment}). For comparison, sampling the same area at five
+% points per $A_0$ wavelength in each direction at \SI{40}{kHz} would require approximately
+% 2400 scan points. Scaling the measured scan time by the number of points gives about
+% \SI{2.6}{h} per source configuration for this grid. All strategies start from a layout
+% of 30 receiver positions. Measuring these 30 points takes about \SI{2}{min} per source
+% configuration. We investigate whether optimising the receiver positions can improve
+% feature detection with so few measurements.
+We replay the different acquisition strategies using the dense LDV scan described
+in Section~\ref{sec:experiment}. All strategies start from a layout of 30 receiver
+positions. Measuring 30 points takes about \SI{2}{min} per source configuration,
+roughly two orders of magnitude less time than the dense scan acquired for the replay.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F11_strategies.pdf}
@@ -50,7 +62,9 @@ would require about 2400 points. Resulting in a scan time of about \SI{2.6}{h} p
 \caption{\textbf{Acquisition and inversion in the three scenarios.}
 Each measurement block gives the number of points measured in that round.
 Some positions are revisited in scenario~(i). The dashed block in scenario~(ii)
-denotes the additional one-pass inversion.}\label{fig:strategies}
+% denotes the additional one-pass inversion.}\label{fig:strategies}
+denotes the additional one-pass inversion. Pre-planned layouts follow the adaptive
+inversion schedule in (i) and (iii) and the static schedule in (ii).}\label{fig:strategies}
 \end{figure}
 
 \paragraph{Scenario (i). Fixed receiver budget.}
@@ -65,6 +79,9 @@ the dense scan. After each round, we update the thickness map using only that ro
 recordings and use the resulting illumination to reposition the receivers for the next
 round. Over five rounds, the moving array samples about 145 distinct points, compared
 with 30 for the static array. Both strategies use 100 FWI updates.
+To distinguish the benefit of choosing the direction of movement from that of
+acquiring additional measurements, we repeat this scenario with random moves
+of the same lengths as the adaptive moves.
 
 \paragraph{Scenario (ii). Fixed acquisition budget.}
 % We now limit both strategies to 30 scan points. For the adaptive scan, we divide the initial
@@ -103,17 +120,23 @@ using 100 updates. Only the adaptive layout requires the preceding staged invers
 We retain the adaptive thickness map obtained before the additional one-pass inversion
 in scenario~(ii). For the static layout, we now use the same staged inversion with
 three batches of ten. Both strategies therefore use 30 scan points and 100 FWI updates.
-The cost of selecting the next batch is additional.
 
-To isolate the effect of the direction of movement (Q2), we repeat scenario~(i) with
-random moves of the same lengths. In scenarios~(ii) and~(iii), each batch
-adds new scan points, so there are no receiver trajectories to match.
+% To isolate the effect of the direction of movement (Q2), we repeat scenario~(i) with
+% random moves of the same lengths. In scenarios~(ii) and~(iii), each batch
+% adds new scan points, so there are no receiver trajectories to match.
 
-In scenarios~(i) and~(ii), we also ask whether it helps to update the design during
-acquisition. For comparison, we plan all receiver positions in advance using the
-background calibrated on the full scan. Such calibration data may be unavailable in
-practice. In scenario~(iii), we restrict the comparison to the adaptive and static
-layouts to assess the gain when both use the same staged inversion.
+% In scenarios~(i) and~(ii), we also ask whether it helps to update the design during
+% acquisition. For comparison, we plan all receiver positions in advance using the
+% background calibrated on the full scan. Such calibration data may be unavailable in
+% practice. In scenario~(iii), we restrict the comparison to the adaptive and static
+% layouts to assess the gain when both use the same staged inversion.
+% In all three scenarios, we compare adaptive placement with a pre-planned design.
+% We plan the receiver positions on the initial homogeneous thickness model using
+% the same background as for the adaptive design. The wave speed, attenuation and
+% source positions were therefore already calibrated using the full defect scan
+% (Section~\ref{sec:model}). In scenario~(i), we plan the receiver movements in advance.
+% In scenarios~(ii) and~(iii), we optimise all 30 positions together and use the same
+% layout for the one-pass and staged inversions, respectively.
 
 % For each scenario, we pair runs by initial layout and set of source configurations. Three well-spread
 % layouts (one regular and two perturbed grids) and three sets of source configurations (four, two and
@@ -129,10 +152,19 @@ layouts to assess the gain when both use the same staged inversion.
 % One regular and two jittered grids, each with four, two or one source configuration,
 % give nine pairs per comparison. In scenario~(i), we also test three clustered initial
 % layouts (Appendix~\ref{app:protocols}).
-To investigate under which conditions adaptive receiver placement is beneficial (Q3),
-we pair runs with the same initial receiver layout and source configurations.
-One regular and two jittered grids, each with four, two or one source configuration,
-give nine pairs per comparison. In scenario~(i), we also test three clustered initial
-layouts (Appendix~\ref{app:protocols}). To assess whether the benefit of adaptive
-placement depends on the number of scan points, we also compare layouts with
-approximately 145 scan points (Appendix~\ref{app:figures}, Table~\ref{tab:visited}).
+% To investigate under which conditions adaptive receiver placement is beneficial (Q3),
+% we pair runs with the same initial receiver layout and source configurations.
+% One regular and two jittered grids, each with four, two or one source configuration,
+% give nine pairs per comparison. In scenario~(i), we also test three clustered initial
+% layouts (Appendix~\ref{app:protocols}). To assess whether the benefit of adaptive
+% placement depends on the number of scan points, we also compare layouts with
+% approximately 145 scan points (Appendix~\ref{app:figures}, Table~\ref{tab:visited}).
+
+We also consider a pre-planned design in all three scenarios to assess the benefit
+of adapting to the measurements during acquisition. For this comparison, we optimise
+the receiver positions in advance using the initial homogeneous plate model and the
+background properties calibrated on the full scan (Section~\ref{sec:model}).
+
+We repeat each main comparison for nine combinations of initial receiver layouts
+and source configurations. The experimental settings and supplementary comparisons
+are given in Appendices~\ref{app:protocols} and~\ref{app:figures}.

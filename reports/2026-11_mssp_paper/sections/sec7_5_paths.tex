@@ -20,13 +20,28 @@
 % In scenario~(i), planning the moves before acquisition gives similar results to adaptive
 % placement. For the clustered initial layouts, we detect all five features in six of
 % the seven runs with pre-planned moves.
-Random moves also increase the mean number of features detected, but give more false
-calls than either the static or the adaptive layout. Figure~\ref{fig:paths} shows how
-the trajectories differ for the same initial layout. The adaptive trajectories are
-nearly straight, whereas the random moves frequently change direction. For comparable
-path lengths, the median displacement from the initial position is \SI{26}{mm} for
-adaptive moves and \SI{13}{mm} for random moves. Planning the moves before acquisition
-gives similar detection results to adaptive placement.
+% Previous version
+% Random moves also increase the mean number of features detected, but give more false
+% calls than either the static or the adaptive layout. Figure~\ref{fig:paths} shows how
+% the trajectories differ for the same initial layout. The adaptive trajectories are
+% nearly straight, whereas the random moves frequently change direction. For comparable
+% path lengths, the median displacement from the initial position is \SI{26}{mm} for
+% adaptive moves and \SI{13}{mm} for random moves. Planning the moves before acquisition
+% gives similar detection results to adaptive placement.
+With random or pre-planned moves, we detect a similar number of features on average
+as with adaptive moves. Random moves, however, give more false calls
+(Fig.~\ref{fig:funnel}b).
+
+Figure~\ref{fig:paths} illustrates these differences for one initial receiver
+layout. In this example, we detect four of the five features with the static
+layout and all five with either random or adaptive moves. The reconstruction
+obtained with random moves also shows a pronounced thickness anomaly away from
+the known features (Fig.~\ref{fig:paths}c).
+
+The adaptive trajectories are nearly straight, whereas the random moves frequently
+change direction. Despite comparable path lengths, the median displacement from
+the initial receiver position is \SI{26}{mm} for adaptive moves and \SI{13}{mm}
+for random moves.
 
 % \begin{notes}
 % \item Three sentences (review 3 Dec): designed receivers move in straight lines towards poorly illuminated regions, while random moves wander (median cosine between consecutive moves 0.89 vs 0.00; net displacement 26 vs 13\,mm over the same path length; Fig.~\ref{fig:paths}). They are not drawn to the unmodelled cube (5\,\% of positions within 30\,mm of M1, as for the scan as a whole). Examples with one or two source configurationss: Figs.~\ref{fig:paths-2} and~\ref{fig:paths-1} (Appendix~\ref{app:figures}).
@@ -54,3 +69,20 @@ configurations.} Panels (b--d) share the same initial jittered grid. The example
 shows the best adaptive run, with the full scan in (a) for comparison.}\label{fig:paths}
 \end{figure}
 
+
+The difference between adaptive and random moves also depends on the initial
+receiver layout (Table~\ref{tab:badstart}). When the receivers are initially
+well spread, we detect the same number of features with both strategies in
+seven of the nine runs. When the receivers are initially clustered, we detect
+all five features in all seven runs with adaptive moves and in only one run
+with random moves.
+
+\begin{table}[!htbp]\centering\small
+% \caption{\textbf{Getting out of a bad start} (scenario (i), 1\,\% false-indication rate). Number of maps in which all five features are found. Well-spread starts: one regular and two jittered layouts; clustered starts: three random layouts (one of them with four source configurations only); 1, 2 and 4 source configurations. First row: the static start layout itself. Last row: adaptive vs random moves from the same initial layout and source configurations, pairs better/same/worse. Mean features found and the fixed 2\,mm rule: Tables~\ref{tab:badstart-full} and~\ref{tab:badstart-2mm}.}\label{tab:badstart}
+\caption{\textbf{Effect of the initial receiver layout in scenario~(i).}
+The first four rows count runs in which all five features are detected at a
+1\,\% false-indication rate. The last row counts pairs in which adaptive moves
+detect more, the same number or fewer features than random moves. One clustered
+layout was tested only with four source configurations.}\label{tab:badstart}
+\input{tables/T_badstart}
+\end{table}

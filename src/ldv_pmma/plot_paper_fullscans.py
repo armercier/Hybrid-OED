@@ -1,6 +1,4 @@
-"""Paper figure F7: blind full-scan thickness maps for 4, 2 and 1 shots (v3, s2full, k1full), same colour scale as F9,
-with the v3 scoring geometry: as-built features (solid), the 8 mm detection radius (dotted) and the 20 mm zone outside which
-an anomaly counts as a false indication (dashed). Panel notes give found / false indications / background RMS (scores_v3.json).
+"""Full-scan thickness maps with feature outlines and the 8 mm detection radius.
 
 Usage:  python src/ldv_pmma/plot_paper_fullscans.py
 Output: reports/2026-11_mssp_paper/figures/F7_fullscans.{pdf,png}
@@ -19,16 +17,15 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
 from matplotlib.patches import Circle, Rectangle
 
-from score_inversions import INV, PREP, thickness
+from score_inversions import PREP, thickness
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "reports" / "2026-11_mssp_paper" / "figures"
-from paper_style import THICK_CMAP, INK, MUTED, apply
-RUNS = [("v3", "(a) 4 configurations, 6418 points"), ("s2full", "(b) 2 configurations"), ("k1full", "(c) 1 configuration")]
+from paper_style import THICK_CMAP, INK, apply
+RUNS = [("v3", "(a) Four source configurations"), ("s2full", "(b) Two source configurations"), ("k1full", "(c) One source configuration")]
 
 
 def main():
-    S = json.loads((INV / "scores_v3.json").read_text())
     geo = json.loads((PREP / "geometry.json").read_text())
     R = np.load(PREP / "scatter.npz")["R"]
     O = 0.5 * (R.min(0) + R.max(0))
@@ -46,12 +43,9 @@ def main():
             p = Circle((x, y), d["diameter_mm"] / 2) if n.startswith("D") else Rectangle((x - 5, y - 5), 10, 10)
             p.set(fill=False, ec="#111111", lw=1.0, zorder=5); ax.add_patch(p)
             ax.add_patch(Circle((x, y), 8, fill=False, ec=INK, lw=0.6, ls=":", zorder=5))
-            ax.add_patch(Circle((x, y), 20, fill=False, ec=MUTED, lw=0.7, ls="--", zorder=5))
             if tag == "v3":
                 ax.text(x + 14, y + 14, n, fontsize=8, color=INK, zorder=6, bbox=dict(fc="white", ec="none", alpha=0.7, pad=0.8))
-        s = S[tag]
-        ax.set_title(f"{title}\nfound {s['found']}/5, false indications {s['false_alarm']}\nbackground RMS {s['bg_rms']:.2f} mm",
-                     fontsize=8.5, loc="left", color=INK)
+        ax.set_title(title, fontsize=9, loc="left", color=INK)
         ax.set_xlim(R[:, 0].min() - O[0] - 3, R[:, 0].max() - O[0] + 3)
         ax.set_ylim(R[:, 1].min() - O[1] - 3, R[:, 1].max() - O[1] + 3)
         ax.set_xticks([-100, -50, 0, 50, 100]); ax.tick_params(labelsize=8, colors=INK)

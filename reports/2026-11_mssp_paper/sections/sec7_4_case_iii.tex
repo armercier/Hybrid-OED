@@ -1,11 +1,27 @@
 % Section 7.4: case (iii), equal scan and inversion cost. Facts: log items 96-98, 103, 109.
 % \subsection{Scenario (iii): fixed acquisition and inversion budgets}\label{sec:case-iii}
-In scenario~(iii), we omit the additional one-pass inversion of the 30 adaptive scan points
-and limit both strategies to 100 FWI updates. We then detect 3.9 features on average with
-the adaptive layout and 3.6 with the static layout. We detect all five features in two
-adaptive runs and in none of the static runs. The mean number of false calls is similar
-for both strategies. With a single source configuration, both detect the same number of
-features on average.
+% In scenario~(iii), we omit the additional one-pass inversion of the 30 adaptive scan points
+% and limit both strategies to 100 FWI updates. We then detect 3.9 features on average with
+% the adaptive layout and 3.6 with the static layout. We detect all five features in two
+% adaptive runs and in none of the static runs. The mean number of false calls is similar
+% for both strategies. With a single source configuration, both detect the same number of
+% features on average.
+% Previous version
+% In scenario~(iii), we omit the additional one-pass inversion of the adaptive scan
+% points and limit all three strategies to 100 FWI updates. We detect 3.9 features
+% on average with the adaptive layout, 3.8 with the pre-planned layout and 3.6 with
+% the static layout. Adaptive and pre-planned placement each detect more features
+% than the other in four of the nine paired runs. The pre-planned layouts give the
+% fewest false calls on average and the smallest mean RMS difference from the
+% full-scan thickness map (Fig.~\ref{fig:funnel}b,c).
+When we also limit the inversion to 100 FWI updates in scenario~(iii), we detect
+3.9 features on average with adaptive placement and 3.6 with the static layout.
+The difference between the two strategies is the same as in scenario~(ii).
+
+Adaptive and pre-planned placement now give similar detection results. Each
+strategy detects more features than the other in four of the nine paired runs.
+The pre-planned layouts give fewer false calls on average and closer agreement
+with the full-scan thickness map (Fig.~\ref{fig:funnel}b,c).
 % Inverting the same adaptive measurements again in one pass, as in
 % scenario~(ii), increases the number of features detected in six of the nine runs.
 % % At a fixed amplitude threshold of \SI{2}{mm}, the adaptive layout also gives a higher mean
@@ -24,23 +40,25 @@ features on average.
 % all five features in all seven adaptive runs, in six with pre-planned moves and in
 % one with random moves.
 
-In scenario~(i), the benefit of adaptive over random moves depends on the initial
-receiver layout (Table~\ref{tab:badstart}). When the receivers are initially well
-spread, both strategies generally detect the same number of features. When the
-receivers are initially clustered, however, we detect all five features in all seven
-runs with adaptive moves, compared with only one run with random moves. Pre-planned
-moves give similar results to adaptive moves, with all five features detected in
-six of the seven runs.
+% Previous version
+% In scenario~(i), the benefit of adaptive over random moves depends on the initial
+% receiver layout (Table~\ref{tab:badstart}). When the receivers are initially well
+% spread, both strategies generally detect the same number of features. When the
+% receivers are initially clustered, however, we detect all five features in all seven
+% runs with adaptive moves, compared with only one run with random moves. Pre-planned
+% moves give similar results to adaptive moves, with all five features detected in
+% six of the seven runs.
 
-\begin{table}[!htbp]\centering\small
+% \begin{table}[!htbp]\centering\small
 % \caption{\textbf{Getting out of a bad start} (scenario (i), 1\,\% false-indication rate). Number of maps in which all five features are found. Well-spread starts: one regular and two jittered layouts; clustered starts: three random layouts (one of them with four source configurations only); 1, 2 and 4 source configurations. First row: the static start layout itself. Last row: adaptive vs random moves from the same initial layout and source configurations, pairs better/same/worse. Mean features found and the fixed 2\,mm rule: Tables~\ref{tab:badstart-full} and~\ref{tab:badstart-2mm}.}\label{tab:badstart}
-\caption{\textbf{Effect of the initial receiver layout in scenario~(i).}
-The first four rows count runs in which all five features are detected at a
-1\,\% false-indication rate. The last row counts pairs in which adaptive moves
-detect more, the same number or fewer features than random moves. One clustered
-layout was tested only with four source configurations.}\label{tab:badstart}
-\input{tables/T_badstart}
-\end{table}
+% \caption{\textbf{Effect of the initial receiver layout in scenario~(i).}
+% The first four rows count runs in which all five features are detected at a
+% 1\,\% false-indication rate. The last row counts pairs in which adaptive moves
+% detect more, the same number or fewer features than random moves. One clustered
+% layout was tested only with four source configurations.}\label{tab:badstart}
+% \input{tables/T_badstart}
+% \end{table}
+% Initial-layout comparison and table now follow Figure 8 in sec7_5_paths.tex.
 
 % Finally, we compare the strategies at a common anomaly threshold of \SI{2}{mm}
 % (Fig.~\ref{fig:precision}). Adaptive layouts give higher mean recall than static
@@ -48,15 +66,28 @@ layout was tested only with four source configurations.}\label{tab:badstart}
 % scenario~(i) and remains nearly unchanged in scenarios~(ii) and~(iii).
 % In scenario~(i), random moves give nearly the same recall as adaptive moves
 % (0.80 compared with 0.82), but lower precision (0.62 compared with 0.76).
+% Previous version
+% Finally, we compare the strategies at a common anomaly threshold of \SI{2}{mm}
+% (Fig.~\ref{fig:precision}). In all three scenarios, mean recall is higher for adaptive
+% than for static layouts. In scenario~(i), mean precision also increases from 0.65 to 0.76.
+% Random moves give nearly the same mean recall as adaptive moves (0.80 and 0.82,
+% respectively), but lower mean precision (0.62 and 0.76, respectively). When we limit
+% both strategies to 30 scan points, the gain in recall over the static layout is smaller
+% and mean precision remains nearly unchanged. Compared with the moving array in
+% scenario~(i), the adaptive layout in scenario~(ii) gives slightly higher mean recall
+% (0.89 compared with 0.82) and lower mean precision (0.71 compared with 0.76).
+% (Fig.~\ref{fig:precision}). In all three scenarios, mean recall is higher for adaptive
+% than for static layouts. In scenario~(i), adaptive and random moves give similar
+% recall, but mean precision is higher for adaptive moves (0.76 compared with 0.62).
+% When we restrict the acquisition to 30 scan points, the differences in precision
+% between the strategies are smaller. In scenario~(iii), adaptive placement gives
+% the highest mean recall, while pre-planning gives the highest mean precision.
 Finally, we compare the strategies at a common anomaly threshold of \SI{2}{mm}
-(Fig.~\ref{fig:precision}). In all three scenarios, mean recall is higher for adaptive
-than for static layouts. In scenario~(i), mean precision also increases from 0.65 to 0.76.
-Random moves give nearly the same mean recall as adaptive moves (0.80 and 0.82,
-respectively), but lower mean precision (0.62 and 0.76, respectively). When we limit
-both strategies to 30 scan points, the gain in recall over the static layout is smaller
-and mean precision remains nearly unchanged. Compared with the moving array in
-scenario~(i), the adaptive layout in scenario~(ii) gives slightly higher mean recall
-(0.89 compared with 0.82) and lower mean precision (0.71 compared with 0.76).
+(Fig.~\ref{fig:precision}). Adaptive placement gives higher mean recall than static
+placement in all three scenarios. In scenario~(i), adaptive and random moves give
+similar recall, but adaptive moves give higher precision. With 30 scan points,
+the differences in precision are smaller. In scenario~(iii), adaptive placement
+gives the highest mean recall, while pre-planning gives the highest mean precision.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F10d_bars_pr.pdf}

@@ -87,15 +87,29 @@ layouts); the strategies compared on such a start use the same points.
 \begin{tabularx}{\linewidth}{@{}l X X X@{}}
 \toprule
  & adaptive points & adaptive / random moves & pre-planned \\ \midrule
-layout & 30 in 3 batches of 10, cell $(c_x,c_y)\mapsto$ batch $(c_x+2c_y)\bmod 3$ & 30 receivers, 5 acquisition rounds (4 moves) & 30 (pre-planned points); 30 receivers (pre-planned moves) \\
-design model & current inversion & current inversion (random: none) & defect-free background \\
-design steps & 20 Adam steps of \SI{1.5}{mm} per batch, measured points fixed & 1 Adam step of \SI{8}{mm} per move, optimiser state carried & 60 Adam steps of \SI{1.5}{mm} (simulation); as moving array (offline) \\
-probes & 12, redrawn every step & 48 & 12 (simulation); 48 (offline) \\
-validation & every 10 steps, snapped layout on 4 separate probe sets, best kept & none & as adaptive batches (simulation) \\
-inversion & staged 33 / 33 / 34 updates on all points so far & 5 $\times$ 20 updates on the current 30 positions, warm start & one pass, 100 (simulation); as moving array (offline) \\
+% layout & 30 in 3 batches of 10, cell $(c_x,c_y)\mapsto$ batch $(c_x+2c_y)\bmod 3$ & 30 receivers, 5 acquisition rounds (4 moves) & 30 (pre-planned points); 30 receivers (pre-planned moves) \\
+% design model & current inversion & current inversion (random: none) & defect-free background \\
+% design steps & 20 Adam steps of \SI{1.5}{mm} per batch, measured points fixed & 1 Adam step of \SI{8}{mm} per move, optimiser state carried & 60 Adam steps of \SI{1.5}{mm} (simulation); as moving array (offline) \\
+% probes & 12, redrawn every step & 48 & 12 (simulation); 48 (offline) \\
+% validation & every 10 steps, snapped layout on 4 separate probe sets, best kept & none & as adaptive batches (simulation) \\
+% inversion & staged 33 / 33 / 34 updates on all points so far & 5 $\times$ 20 updates on the current 30 positions, warm start & one pass, 100 (simulation); as moving array (offline) \\
+layout & 30 in 3 batches of 10, cell $(c_x,c_y)\mapsto$ batch $(c_x+2c_y)\bmod 3$ & 30 receivers, 5 acquisition rounds (4 moves) & 30 receivers over five rounds (i), 30 scan points (ii, iii) \\
+design model & current inversion & current inversion (random: none) & initial homogeneous thickness model with calibrated background \\
+design steps & 20 Adam steps of \SI{1.5}{mm} per batch, measured points fixed & 1 Adam step of \SI{8}{mm} per move, optimiser state carried & one \SI{8}{mm} Adam step per move (i), 60 steps of \SI{1.5}{mm} for all 30 points (ii, iii) \\
+probes & 12, redrawn every step & 48 & 48 (i), 12 (ii, iii) \\
+validation & every 10 steps, snapped layout on 4 separate probe sets, best kept & none & none (i), every 5 steps on four separate probe sets (ii, iii) \\
+inversion & staged 33 / 33 / 34 updates on all points so far & 5 $\times$ 20 updates on the current 30 positions, warm start & $5\times20$ updates (i), 100 in one pass (ii), 33 / 33 / 34 in stages (iii) \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\paragraph{Pre-planned layouts.}
+In scenario~(iii), we use the same 30 pre-planned positions as in scenario~(ii).
+To assign them to the three acquisition batches, we match the optimised positions
+one-to-one with the initial positions by minimising the sum of the distances
+between matched positions. Each optimised position retains the batch of its
+corresponding initial position. We then apply the same staged inversion as for
+the adaptive and static layouts.
 
 \paragraph{Random moves.} Each receiver moves in every round by the same distance as its partner in the adaptive run
 from the same start, in a direction drawn uniformly at random. Path lengths are matched (median \SI{32}{mm} against

@@ -1,45 +1,109 @@
 % Section 9: Conclusion. Bullets (29 Nov), one sentence each in the final text (5-7 sentences, no new numbers beyond
 % the headline ones; no significance language). Drawn from the discussion key points and Table tab:questions.
 \section{Conclusion}\label{sec:conclusion}
-% TODO: State the four main findings from Sections 8.2 and 8.3 explicitly in the conclusion.
+% Main findings from Sections 8.2 and 8.3.
 % 1. From well-spread initial layouts, measuring additional positions explains much of the gain in detection.
 % 2. Choosing the direction of movement is particularly useful when the initial receivers are clustered.
-% 3. Updating the design during acquisition appears most useful when the number of scan points is restricted.
-%    Revisit this interpretation once the pre-planned results for scenario (iii) are available.
+% 3. At 30 points, the gain over pre-planning differs between one-pass and staged inversion.
 % 4. On this plate, a jittered grid of about 145 scan points gives comparable detection in a one-pass inversion.
 
 We developed a differentiable workflow for adaptive receiver placement in full-waveform
-inversion and compared three design objectives in a numerical study. For the laboratory
-study, we selected stochastic illumination because it allows us to choose the next scan
-points without knowing the true model or having recordings at these positions.
+inversion. By alternating between reconstructing the model and optimising the receiver
+positions, we can use the first measurements to guide subsequent acquisitions.
+Implementing both the inversion and the experimental design in JAX allows us to
+compare different design objectives within the same workflow.
 
-Replaying a dense LDV scan of a PMMA plate, we detected more features on average with
-adaptive than with static layouts in all three scenarios. When we limited both strategies
-to 30 scan points and 100 FWI updates, the improvement was modest and mainly concerned
+In the numerical study, stochastic illumination reduced the reconstruction error by
+nearly as much as a design objective based on the true model. It also required less
+computation time and memory than the waveform misfit objective. Since stochastic
+illumination requires neither knowledge of the true model nor recordings at unmeasured
+positions, we selected it for the laboratory study.
+
+We replayed a dense LDV scan of a PMMA plate to compare the acquisition strategies.
+Adaptive placement improved feature detection on average under all three operational
+scenarios. The benefit of optimising the receiver positions was particularly
+pronounced when the initial layout provided limited spatial coverage of the plate.
+When the receivers were already well distributed, acquiring additional measurements
+accounted for much of the improvement. Adaptive receiver placement therefore appears
+particularly promising for inspections where the number or distribution of available
+measurements is restricted.
+
+Our results also show that optimising receiver positions before acquisition can
+improve detection even without prior knowledge of the feature locations.
+Incorporating measurements into the design can further improve detection, although
+the magnitude of this improvement depends on how the measurements are inverted.
+
+The flexibility of scanning laser vibrometry makes it particularly well suited to
+adaptive receiver placement. Demonstrating the workflow during a live inspection
+will require estimating the background properties from the available measurements
+and reducing the computation time between successive acquisition rounds.
+
+% Previous wording of the final three paragraphs
+% Replaying a dense LDV scan of a PMMA plate, we detected more features on average
+% with adaptive placement than with static layouts in all three scenarios. When the
+% receivers were initially well spread, much of the improvement came from acquiring
+% measurements at additional positions. When the receivers were initially clustered,
+% choosing where to measure next was particularly beneficial. On this plate, we
+% observed little benefit in optimising the receiver positions when a sufficiently
+% dense static grid was available.
+
+% An interesting finding is that designing the receiver positions on a homogeneous
+% plate, without prior knowledge of the features, already provided much of the
+% improvement in detection. Updating the receiver positions as measurements became
+% available could further improve detection, although the benefit depended on the
+% inversion strategy.
+% Pre-planning accounted for much of the improvement in detection. The additional
+% benefit of updating the receiver positions during acquisition appeared to depend
+% on the inversion strategy.
+
+% The flexibility of scanning laser vibrometry makes it well suited to adaptive
+% experimental design. An important next step is to test the workflow during a live
+% inspection, where we would need to estimate the background properties from the
+% available measurements and update the receiver positions within the time constraints
+% of the inspection.
+
+
+% Previous conclusion
+% We developed a differentiable workflow for adaptive receiver placement in full-waveform
+% inversion and compared three design objectives in a numerical study. For the laboratory
+% study, we selected stochastic illumination because it allows us to choose the next scan
+% points without knowing the true model or having recordings at these positions.
+
+% Replaying a dense LDV scan of a PMMA plate, we detected more features on average with
+% adaptive than with static layouts in all three scenarios. When we limited both strategies
+% to 30 scan points and 100 FWI updates, the improvement was modest and mainly concerned
 % the shallowest hole. When we allowed the array to move and
 % measured at about 145 scan points, the benefit of choosing the direction of the moves
-D4, the hole with the smallest diameter. When we inverted all 30 scan points together in one pass, we detected more features
-on average with adaptive than with pre-planned layouts.
+% D4, the hole with the smallest diameter. When we inverted all 30 scan points together in one pass, we detected more features
+% on average with adaptive than with pre-planned layouts.
+% D4, the hole with the smallest diameter. With 30 scan points, we detected more
+% features on average with adaptive than with pre-planned layouts when we inverted
+% all measurements together. With the same staged inversion and a fixed number of
+% FWI updates, the two strategies gave similar detection results.
 
-When we allowed the array to move between rounds, the benefit of designing the moves
-depended on the initial layout. From well-spread layouts, random moves already gave
+% When we allowed the array to move between rounds, the benefit of designing the moves
+% depended on the initial layout. From well-spread layouts, random moves already gave
 % much of the improvement in detection over a static layout.
 % When the receivers were initially clustered, we detected all five features in all seven runs with adaptive moves and
 % in only one with random moves.
-much of the improvement in detection over a static layout. From clustered layouts,
-we detected all five features in all seven runs with adaptive moves, in six with
-pre-planned moves and in only one with random moves.
+% much of the improvement in detection over a static layout. From clustered layouts,
+% we detected all five features in all seven runs with adaptive moves, in six with
+% pre-planned moves and in only one with random moves.
 
-On this plate, a sufficiently dense static grid gave comparable detection results.
+% On this plate, a sufficiently dense static grid gave comparable detection results.
 % Adaptive placement therefore appears most useful when the initial layout leaves parts
 % of the plate poorly sampled and the available scan time limits the number of additional
 % measurements. A next step is to test whether we can calibrate the Mindlin solver from
-Designing the receiver movements was particularly useful when the initial layout
-left parts of the plate poorly sampled. Updating the design during acquisition
-appears most useful when the number of scan points is restricted.
-A next step is to test whether we can calibrate the Mindlin solver from
-the first measurements and adapt the receiver positions during a live LDV scan on
-other specimens.
+% Designing the receiver movements was particularly useful when the initial layout
+% left parts of the plate poorly sampled. Updating the design during acquisition
+% appears most useful when the number of scan points is restricted.
+% left parts of the plate poorly sampled. Much of the benefit of receiver design
+% could already be obtained by optimising the receiver positions before acquisition.
+% The additional benefit of adapting to the measurements depended on the inversion
+% strategy.
+% A next step is to test whether we can calibrate the Mindlin solver from
+% the first measurements and adapt the receiver positions during a live LDV scan on
+% other specimens.
 
 % \begin{notes}
 % \item \textbf{What was done}: a differentiable adaptive receiver placement, driven by a stochastic illumination criterion that needs neither the true model nor data at unmeasured positions, was taken from synthetic studies to laser-vibrometer data on a PMMA plate, with a Mindlin plate model calibrated on the scan and a dense scan replayed so that every strategy draws on the same data.

@@ -27,6 +27,27 @@
 \begin{document}
 \maketitle
 
+\begin{abstract}
+Wave-based imaging allows structures and mechanical components to be inspected from a distance. By
+combining full-waveform inversion (FWI) with scanning laser Doppler vibrometry (LDV), we can
+locate defects and reconstruct material properties from accurate, non-contact measurements of the
+propagating wavefield. However, the point-by-point acquisition of these measurements can be
+prohibitively time-consuming for practical inspections. We therefore propose an integrated workflow that alternates between reconstructing the specimen
+using FWI and optimising the scan point layout for subsequent measurements. Automatic
+differentiation allows us to implement and compare different design objectives within the same
+workflow. In a numerical study, stochastic illumination provides a computationally efficient
+design criterion, reducing the reconstruction error by nearly as much as an objective based on the
+true model. We apply the workflow to experimental LDV measurements on a polymethyl methacrylate plate
+containing five features. Sampling the inspected area at five points per wavelength would require
+approximately 2400 scan points. We investigate how effectively these features can be detected
+using layouts of only 30 receivers and a fixed FWI computational budget. Adaptive placement
+improves feature detection on average in all acquisition scenarios, with the largest improvements
+occurring when the initial receiver positions are clustered. With a fixed budget of 30 scan points
+and 100 FWI updates, adaptive placement increases the average fraction of detected features from
+71\% to 78\% at a false-indication rate of 1\%. These results highlight the potential of adaptive
+receiver placement for inspections with limited acquisition time.
+\end{abstract}
+
 \input{sections/sec1_introduction}
 \input{sections/sec2_method}
 \input{sections/sec3_numerical}
@@ -42,6 +63,7 @@
 \input{sections/sec8_discussion}
 \input{sections/sec9_conclusion}
 
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 

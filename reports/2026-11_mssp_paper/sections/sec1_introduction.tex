@@ -74,10 +74,13 @@ electrical resistivity tomography~\citep{wilkinson2015adaptive}.
 for seismic FWI from a set of training models. Here, our aim is to improve the
 reconstruction during an inspection by using the current thickness map to guide
 subsequent measurements. We alternate between updating the thickness model with FWI and
-adjusting the receiver positions. Leveraging auto-differentiation, we can compute
- the gradient of a design objective with respect to
-these positions and optimise the position of each receiver.
-We use this gradient to update the layout. Our implementation in JAX~\citep{jax2018github}
+% adjusting the receiver positions. Leveraging auto-differentiation, we can compute
+%  the gradient of a design objective with respect to
+% these positions and optimise the position of each receiver.
+% We use this gradient to update the layout.
+adjusting the receiver positions. We use automatic differentiation to compute the gradient
+of a design objective with respect to the receiver positions and update the layout accordingly.
+Our implementation in JAX~\citep{jax2018github}
 allows us to compare different objectives within the same workflow. In the numerical study
 (Section~\ref{sec:numerical}), we compare waveform misfit, error relative to the true model, and stochastic
 illumination. The true model is known in that study, so model error serves as a benchmark for the other

@@ -16,11 +16,11 @@ Section~\ref{sec:lab-protocols}.
 
 \subsection{Does adaptive receiver placement improve feature detection?}
 
-On average, we detect more features with adaptive placement than with the corresponding
-static layout in all three scenarios (Fig.~\ref{fig:funnel}a). The largest difference,
-0.78 features out of five, is obtained when we allow the receivers to move and repeat
-the measurements at each new position. When we restrict the acquisition to 30 scan points,
-the difference decreases to 0.33 features. It remains the same when we also limit both
+% On average, we detect more features with adaptive placement than with the corresponding
+% static layout in all three scenarios (Fig.~\ref{fig:funnel}a). The largest difference,
+% 0.78 features out of five, is obtained when we allow the receivers to move and repeat
+% the measurements at each new position. When we restrict the acquisition to 30 scan points,
+% the difference decreases to 0.33 features. It remains the same when we also limit both
 % strategies to 100 FWI updates. In this last comparison, the adaptive strategy still requires
 % two additional design steps.
 % strategies to 100 FWI updates. Even with fixed acquisition and inversion budgets, the adaptive
@@ -29,11 +29,19 @@ the difference decreases to 0.33 features. It remains the same when we also limi
 % not imply equal computational costs. With four source configurations, selecting the
 % second and third batches of scan points takes an average of \SI{143}{min} in total,
 % compared with \SI{33}{min} for the staged inversion.
-strategies to 100 FWI updates.
+% strategies to 100 FWI updates.
+% On average, we detect more features with adaptive placement than with the corresponding
+% static layout in all three scenarios (Fig.~\ref{fig:funnel}a). The largest improvement,
+% 0.78 features out of five, occurs when we allow the receivers to move between acquisition
+% rounds. When we restrict the acquisition to 30 scan points, the improvement decreases
+% to 0.33 features and remains unchanged when we also limit both strategies to 100 FWI
+% updates. Even the static layout requires only about \SI{2}{min} of acquisition per
+% source configuration, compared with an estimated \SI{2.6}{h} for a grid with five
+% scan points per wavelength.
 
-The full-scan thickness maps help explain which features are most affected by the reduction
+% The full-scan thickness maps help explain which features are most affected by the reduction
 % in the number of scan points. We recover D4, the shallowest hole, with all three sets of
-in the number of scan points. We recover D4, the hole with the smallest diameter, with all three sets of
+% in the number of scan points. We recover D4, the hole with the smallest diameter, with all three sets of
 % source configurations in the full scan (Fig.~\ref{fig:fullscans}). With 30 scan points,
 % even when we recover a local thinning close to D4, its amplitude is often close to the
 % detection threshold. A small change in the reconstructed thickness can therefore determine
@@ -41,18 +49,48 @@ in the number of scan points. We recover D4, the hole with the smallest diameter
 % and static layouts at 30 scan points. For the moving array, we also detect the through-hole
 % D3 more often and obtain fewer false calls. At 30 scan points, the mean number of false
 % calls differs little between the two strategies (Fig.~\ref{fig:funnel}b).
-source configurations in the full scan (Fig.~\ref{fig:fullscans}). With 30 scan points,
-the reconstructed thinning at D4 is often close to the detection threshold. Small
-differences in the reconstructed thickness can therefore determine whether we detect
-this feature. D4 accounts for much of the difference between adaptive and static
-layouts at 30 scan points. For the moving array, we also detect the through-hole
-D3 more often and obtain fewer false calls. At 30 scan points, the mean number of
-false calls differs little between the two strategies (Fig.~\ref{fig:funnel}b).
+% source configurations in the full scan (Fig.~\ref{fig:fullscans}). With 30 scan points,
+% the reconstructed thinning at D4 is often close to the detection threshold. Small
+% differences in the reconstructed thickness can therefore determine whether we detect
+% this feature. D4 accounts for much of the difference between adaptive and static
+% layouts at 30 scan points. For the moving array, we also detect the through-hole
+% D3 more often and obtain fewer false calls. At 30 scan points, the mean number of
+% false calls differs little between the two strategies (Fig.~\ref{fig:funnel}b).
 
-Keeping the number of FWI updates fixed does not imply equal computational costs.
-In scenario~(iii) with four source configurations, selecting the second and third
-batches of scan points takes an average of \SI{143}{min} in total, compared with
-\SI{33}{min} for the staged inversion.
+% Keeping the number of FWI updates fixed does not imply equal computational costs.
+% In scenario~(iii) with four source configurations, selecting the second and third
+% batches of scan points takes an average of \SI{143}{min} in total, compared with
+% \SI{33}{min} for the staged inversion.
+% \SI{33}{min} for the staged inversion. For the pre-planned layout, we can optimise
+% the receiver positions before acquisition.
+
+On average, we detect more features with adaptive placement than with static layouts
+in all three scenarios (Fig.~\ref{fig:funnel}a). The scope for improvement is limited
+by how many features we can already detect with a static layout. With only 30 scan
+points, we detect most of the five features on this plate. Acquiring these measurements
+takes about \SI{2}{min} per source configuration, compared with an estimated \SI{2.6}{h}
+for a grid with five points per $A_0$ wavelength.
+
+The comparison also illustrates the distinction between reconstructing the thickness
+of the plate and detecting individual features. In scenario~(iii), for example, the
+pre-planned layouts give thickness maps closer to the full-scan reference, while
+we detect slightly more features on average with the adaptive layouts
+(Fig.~\ref{fig:funnel}a,c). Closer agreement over the entire map therefore need
+not translate into better detection of individual features.
+
+D4, the hole with the smallest diameter, illustrates why these measures can differ.
+We recover D4 with all three sets of source configurations in the full-scan inversions
+(Fig.~\ref{fig:fullscans}). With 30 scan points, however, the reconstructed thinning
+at D4 is often close to the detection threshold. Small local differences in the
+reconstructed thickness can therefore determine whether we detect D4 while
+contributing little to the RMS difference over the entire map.
+
+For a live inspection, we must also weigh the gain in detection against the time
+required to select the next scan points. In scenario~(iii) with four source
+configurations, designing the second and third batches takes an average of
+\SI{143}{min} in total, compared with \SI{33}{min} for the staged inversion.
+In our current implementation, selecting the scan points therefore takes
+considerably longer than acquiring the corresponding measurements.
 
 \subsection{Where does the improvement come from?}
 
@@ -65,10 +103,15 @@ Much of the improvement over the static layout can thus already be obtained by m
 % The same distinction holds at a fixed anomaly threshold of \SI{2}{mm}, where adaptive
 % and random moves give similar recall but adaptive moves give higher precision
 % (Fig.~\ref{fig:precision}).
+% at additional positions. At a fixed anomaly threshold of \SI{2}{mm}, adaptive and
+% random moves give similar recall. However, adaptive moves produce fewer false calls
+% on average (1.4 compared with 3.9), resulting in higher precision
+% (Figs.~\ref{fig:funnel}b and~\ref{fig:precision}).
 at additional positions. At a fixed anomaly threshold of \SI{2}{mm}, adaptive and
-random moves give similar recall. However, adaptive moves produce fewer false calls
-on average (1.4 compared with 3.9), resulting in higher precision
-(Figs.~\ref{fig:funnel}b and~\ref{fig:precision}).
+random moves give similar recall. The benefit of optimising the movements is more
+apparent in the mean number of false calls, which decreases from 3.9 with random
+moves to 1.4 with adaptive moves (Figs.~\ref{fig:funnel}b and~\ref{fig:precision}).
+In practice, fewer locations would therefore require further examination.
 
 % The receiver trajectories in Fig.~\ref{fig:paths} illustrate how the two strategies sample
 % the plate. With random moves, the receivers often return close to positions already visited.
@@ -87,14 +130,32 @@ moves, the receivers end up farther from their initial positions with adaptive m
 We therefore cannot separate the influence of the design direction from that of the
 larger net displacement.
 
-To assess the benefit of updating the receiver positions as measurements become available,
-we also compare adaptive and pre-planned layouts. For the moving array, planning the moves
-on the calibrated background before acquisition gives similar results to updating the
-design after each round. With only 30 scan points, the adaptive layouts detect more
-features on average than the pre-planned layouts, particularly with one or two source
-configurations (Fig.~\ref{fig:funnel}a). In these conditions, the thickness map obtained
-from the first measurements appears to provide useful information for selecting the
-remaining scan points.
+% To assess the benefit of updating the receiver positions as measurements become available,
+% we also compare adaptive and pre-planned layouts. For the moving array, planning the moves
+% on the calibrated background before acquisition gives similar results to updating the
+% design after each round. With only 30 scan points, the adaptive layouts detect more
+% features on average than the pre-planned layouts, particularly with one or two source
+% configurations (Fig.~\ref{fig:funnel}a). In these conditions, the thickness map obtained
+% from the first measurements appears to provide useful information for selecting the
+% remaining scan points.
+% An encouraging result is that we can already improve feature detection by designing
+% the receiver positions on a homogeneous plate, without prior knowledge of the feature
+% locations. When we allow the receivers to move (scenario~(i)), planning their movements
+% before acquisition gives similar results to updating the design after each round.
+An interesting result is that we can already improve feature detection by designing
+the receiver positions on a homogeneous plate, without prior knowledge of the feature
+locations. When we allow the receivers to move (scenario~(i)), planning their movements
+before acquisition gives similar results to updating the design after each round.
+This suggests that wave propagation in the background plate already provides much
+of the information needed to select suitable receiver positions.
+% This is particularly useful when the receivers are initially clustered. With
+% pre-planned moves, we detect all five features in six of the seven runs
+% (Table~\ref{tab:badstart}).
+
+% With only 30 scan points, the first measurements can help us select the remaining
+% positions. When we invert all measurements together (scenario~(ii)), we detect
+% 0.78 more features on average with adaptive placement than with pre-planning
+% (Table~\ref{tab:headtohead}).
 
 % Scenarios~(ii) and~(iii) allow us to examine the role of the inversion itself, since we
 % use the same adaptive measurements in both. Inverting all 30 scan points together for
@@ -104,14 +165,28 @@ remaining scan points.
 % between adaptive and static layouts remains the same in both scenarios. When the
 % additional computation is affordable, we can thus use the staged inversion to select
 % the scan points and invert all recordings together after acquisition.
-Scenarios~(ii) and~(iii) allow us to examine the effect of the inversion strategy,
-since we use the same adaptive measurements in both. Inverting all 30 scan points
-together after acquisition improves detection in six of the nine adaptive runs,
-with an average gain of 0.44 features (Table~\ref{tab:headtohead}). We observe a
-similar improvement for the static layouts. In these experiments, the benefit of
-inverting all measurements together therefore appears to be largely independent of
-how we select the receiver positions. The average gain of adaptive over static
-placement remains unchanged at 0.33 features.
+% Scenarios~(ii) and~(iii) allow us to examine the effect of the inversion strategy,
+% since we use the same adaptive measurements in both. Inverting all 30 scan points
+% together after acquisition improves detection in six of the nine adaptive runs,
+% with an average gain of 0.44 features (Table~\ref{tab:headtohead}). We observe a
+% similar improvement for the static layouts. In these experiments, the benefit of
+% inverting all measurements together therefore appears to be largely independent of
+% how we select the receiver positions. The average gain of adaptive over static
+% placement remains unchanged at 0.33 features.
+% This advantage largely disappears when we retain the thickness map obtained during
+% the staged inversion (scenario~(iii)). The adaptive workflow can therefore be useful
+% for selecting the scan points, even when we subsequently discard the intermediate
+% thickness map and invert all measurements together.
+
+With only 30 scan points, the additional benefit of adapting to the measurements
+% depends on the inversion strategy. When we invert all measurements together in
+appears to depend on the inversion strategy. When we invert all measurements together in
+scenario~(ii), we detect 0.78 more features on average with adaptive placement than
+with pre-planning (Table~\ref{tab:headtohead}). This advantage largely disappears
+when we retain the thickness map obtained during the staged inversion in
+scenario~(iii). The adaptive workflow can therefore be useful for selecting the
+scan points, even when we subsequently discard the intermediate thickness map
+and invert all measurements together.
 
 \subsection{Under which conditions is adaptive receiver placement beneficial?}
 
@@ -129,13 +204,25 @@ placement remains unchanged at 0.33 features.
 % poorly covered by the initial layout.
 The largest improvement in feature detection over the static layout occurs in
 scenario~(i), where we allow the receivers to move between acquisition rounds.
-The benefit of choosing the direction of these moves is particularly pronounced
-when the initial receiver positions are clustered. We then detect all five features
-in all seven adaptive runs, compared with only one run for random moves and one for
-the static layout (Table~\ref{tab:badstart}). The numerical study provides a similar
-example, with all receivers initially placed along a single diagonal. In both studies,
-adaptive placement allows us to sample regions that are poorly covered by the initial
-receiver layout.
+% The benefit of choosing the direction of these moves is particularly pronounced
+% when the initial receiver positions are clustered. We then detect all five features
+% in all seven adaptive runs, compared with only one run for random moves and one for
+% the static layout (Table~\ref{tab:badstart}). The numerical study provides a similar
+% example, with all receivers initially placed along a single diagonal. In both studies,
+% adaptive placement allows us to sample regions that are poorly covered by the initial
+% receiver layout.
+% The benefit of designing these movements is particularly pronounced when the
+% initial receiver positions are clustered (Table~\ref{tab:badstart}). In this
+% situation, both adaptive and pre-planned movements allow us to sample regions
+% of the plate that are initially poorly covered. The numerical study provides
+% a similar example, with all receivers initially placed along a single diagonal.
+The benefit of designing these movements is particularly pronounced when the
+initial receiver positions are clustered (Table~\ref{tab:badstart}). Additional
+measurements close to these positions may provide little information about
+poorly sampled regions of the plate. The illumination criterion favours receiver
+positions that increase sensitivity to thickness variations in these regions.
+A similar situation arises in the numerical study, where all receivers initially
+lie along a single diagonal.
 
 % The influence of the number of source configurations is less clear. With 30 scan points,
 % we observe a gain in mean detection with two or four source configurations, but none
@@ -163,17 +250,33 @@ this case, which may partly explain the larger improvement.
 % adaptive layout offers no improvement in mean detection on this plate. If the available
 % scan time allows for a sufficiently dense grid, there may thus be little benefit in
 % optimising the receiver positions.
-The benefit of adaptive placement also appears to depend on the number of scan points.
-With approximately 145 scan points, we observe no improvement in mean detection over
-a jittered grid of comparable size (Appendix~\ref{app:figures}, Table~\ref{tab:visited}).
+% The benefit of adaptive placement also appears to depend on the number of scan points.
+% With approximately 145 scan points, we observe no improvement in mean detection over
+% a jittered grid of comparable size (Appendix~\ref{app:figures}, Table~\ref{tab:visited}).
 % This suggests that when the available scan time allows us to sample the plate
 % sufficiently densely, there may be little benefit in optimising the receiver positions.
-When the available scan time allows for a sufficiently dense grid, optimising
-the receiver positions may therefore offer little additional benefit.
+% When the available scan time allows for a sufficiently dense grid, optimising
+% the receiver positions may therefore offer little additional benefit.
+With approximately 145 scan points, we observe no improvement in mean detection over
+a jittered grid of comparable size (Appendix~\ref{app:figures}, Table~\ref{tab:visited}).
+At this number of scan points, even a simple grid provides measurements distributed
+across the entire inspection area. As the number of available measurements decreases,
+however, the choice of each receiver position becomes particularly important.
+It is under these conditions that we expect adaptive receiver placement to offer
+the greatest benefit.
 
-Taken together, these results suggest that adaptive receiver placement is particularly
-useful when the initial layout leaves parts of the plate poorly sampled or when
-the number of scan points is restricted.
+% Taken together, these results suggest that adaptive receiver placement is particularly
+% useful when the initial layout leaves parts of the plate poorly sampled or when
+% the number of scan points is restricted.
+% Taken together, these results suggest that designing the receiver positions is
+% particularly useful when the initial layout leaves parts of the plate poorly
+% sampled or when the number of scan points is restricted. Updating the design
+% during acquisition, however, does not consistently improve detection over
+% pre-planning.
+Taken together, these results suggest that receiver design is particularly useful
+when the available measurements provide limited spatial coverage of the specimen.
+This can arise either from the initial distribution of the receivers or from
+restrictions on the number of scan points.
 
 \subsection{Limitations and perspectives}
 
@@ -233,14 +336,24 @@ and distribution of the features.
 % measurements. The runtimes depend on the hardware used, and we have not fully
 % optimised the implementation. Reducing the time between acquisition rounds remains
 % an important step towards practical application.
-Replaying the dense scan allows us to compare the different strategies using the
-same recordings. During a live LDV inspection, however, we would need to calibrate
-the background from the first measurements and update the receiver positions as
-the acquisition progresses. In our current implementation, selecting the next scan
-points takes considerably longer than acquiring the corresponding measurements.
-Although the runtimes depend on the hardware and we have not fully optimised the
-implementation, reducing the time between acquisition rounds remains an important
-step towards practical application.
+% Replaying the dense scan allows us to compare the different strategies using the
+% same recordings. During a live LDV inspection, however, we would need to calibrate
+% the background from the first measurements and update the receiver positions as
+% the acquisition progresses. In our current implementation, selecting the next scan
+% points takes considerably longer than acquiring the corresponding measurements.
+% Although the runtimes depend on the hardware and we have not fully optimised the
+% implementation, reducing the time between acquisition rounds remains an important
+% step towards practical application.
+Both adaptive and pre-planned designs use background properties calibrated on the
+full defect scan. For pre-planning, we need to estimate these properties before
+acquiring the first measurements. It remains unclear how sensitive the resulting
+layouts are to uncertainties in the assumed plate properties and source positions.
+
+For adaptive placement, selecting the next scan points currently takes considerably
+longer than acquiring the corresponding measurements. The computation time depends
+on the hardware used, and we have not fully optimised our implementation. Reducing
+the time between acquisition rounds remains an important step towards a live LDV
+inspection.
 
 % Discussion bullets (29 Nov): one block per question, then the cross-cutting points. Results numbers are in Sec. 7 and
 % Table tab:precision-main; here only the few needed to carry each point. Superseded structure notes: git history.

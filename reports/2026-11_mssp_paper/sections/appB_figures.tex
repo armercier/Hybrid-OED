@@ -19,6 +19,30 @@ D4 & 1.8 & 4.0 & 3.8 & 4.4 & 4.5 \\
 \end{tabular}
 \end{table}
 
+\begin{table}[!htbp]\centering
+\caption{Reconstructed depth of the holes: minimum remaining thickness within \SI{8}{mm} of each as-built hole centre in
+the reconstructed thickness map, in mm. Full scan: one map per set of source configurations. Strategies: median
+(minimum--maximum) over the nine runs of Figs.~\ref{fig:funnel} and~\ref{fig:precision} (three start layouts and three
+sets of source configurations). A value of \SI{10}{mm} means no thinning. D3 is a through-hole; the lower bound of the
+thickness parameterisation is $h_{\min}=\SI{1}{mm}$.}
+\label{tab:depth}
+\footnotesize
+\input{tables/T_depth}
+\end{table}
+
+\paragraph{Definition of the background.}
+We consider cells within $|x|<\SI{140}{mm}$ and $|y|<\SI{90}{mm}$ in the coordinates
+of Fig.~\ref{fig:fullscans}. We exclude a circular region of radius \SI{20}{mm}
+around the centre of each feature from the background. We count a connected region
+above the detection threshold as a false call only if it lies entirely outside
+these five circles.
+
+For the full-scan inversions with four, two and one source configurations, respectively,
+we detect all five features at the \SI{2}{mm} threshold. The numbers of individual
+background cells with anomalies exceeding \SI{1}{mm} are 29, 34 and 3, respectively.
+The corresponding RMS deviations from the nominal plate thickness over all background
+cells are 0.19, 0.20 and \SI{0.14}{mm}.
+
 \paragraph{Sensitivity to the scoring criteria.}
 We varied the detection radius from 4 to 20\,mm and the fixed anomaly threshold from 1.5 to
 3\,mm (Section~\ref{sec:scoring}). Raising the threshold from 2 to 3\,mm increases the gains
@@ -28,8 +52,11 @@ with 4.0 for the static layout.
 
 Excluding single-cell regions from the false-call count leaves the conclusions unchanged.
 We also counted individual background cells with $a>\SI{1}{mm}$ (Table~\ref{tab:precision}).
-Both counts favour the same strategy in each comparison except in scenario~(iii), where the
-two strategies give similar numbers of false calls.
+% Both counts favour the same strategy in each comparison except in scenario~(iii), where the
+% two strategies give similar numbers of false calls.
+In scenario~(iii), the adaptive and static layouts give similar mean numbers of
+false calls. The pre-planned layouts give fewer false calls and fewer background
+cells exceeding \SI{1}{mm} on average than either of the other layouts.
 \begin{notes}
 \item Receiver trajectories with one or two source configurations (companions of Fig.~\ref{fig:paths}), specimen drawing (setup photo now in Fig.~\ref{fig:specimen}c).
 \item Removed from the paper 25 Nov (files kept in figures/): the 13 gradient/random pairs (F8\_pairs), and the fixed-budget figures F8b (matched budget), F8c (detection curves), F8d (fixed rate); their content is in Figs.~\ref{fig:funnel} and \ref{fig:slopes}.

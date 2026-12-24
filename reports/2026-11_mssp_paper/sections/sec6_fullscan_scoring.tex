@@ -52,7 +52,9 @@ Reducing the number of source configurations mainly affects the reconstructed th
 contrast, particularly at D3, D4 and M1. Nevertheless, all five features remain identifiable
 in the three reconstructions. We therefore use feature detection as the primary measure of
 performance when reducing the number of scan points. The full-scan thickness map serves as
-a reference for assessing the quality of the reconstruction.
+a reference for assessing the quality of the reconstruction. We do not analyse the reconstructed
+depth of the holes further; the remaining thickness at each hole is given for every strategy in
+Table~\ref{tab:depth} (Appendix~\ref{app:figures}).
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F7_fullscans.pdf}
@@ -62,10 +64,12 @@ a reference for assessing the quality of the reconstruction.
 % \caption{\textbf{Full-scan thickness maps.} Solid outlines mark the physical features. Dotted and
 % dashed circles delimit the detection area and the feature zone, respectively
 % (Section~\ref{sec:scoring}).}\label{fig:fullscans}
+% \caption{\textbf{Full-scan thickness maps.} Solid outlines indicate the physical extent
+% of the features. Dotted circles mark the regions used to assess feature detection
+% (\SI{8}{mm} radius). Dashed circles mark the regions excluded from the background
+% when assessing false calls (\SI{20}{mm} radius).}\label{fig:fullscans}
 \caption{\textbf{Full-scan thickness maps.} Solid outlines indicate the physical extent
-of the features. Dotted circles mark the regions used to assess feature detection
-(\SI{8}{mm} radius). Dashed circles mark the regions excluded from the background
-when assessing false calls (\SI{20}{mm} radius).}\label{fig:fullscans}
+of the features. Dotted circles mark the regions used to assess feature detection.}\label{fig:fullscans}
 \end{figure}
 
 
@@ -104,12 +108,16 @@ We define the thickness anomaly as the absolute deviation from the nominal plate
 \(a=|h-10\,\mathrm{mm}|\). A feature is detected when the anomaly exceeds an anomaly threshold
 within \SI{8}{mm} of its known centre (dotted circles in Fig.~\ref{fig:fullscans}).
 
+% As the full-scan reconstructions show, thickness anomalies can extend beyond the physical
+% dimensions of the features. To avoid counting these extensions as separate false calls,
+% we exclude a region of radius \SI{20}{mm} around each feature from the background
+% (dashed circles in Fig.~\ref{fig:fullscans}). We count a connected region above threshold
+% as a false call only if it lies entirely outside all five circles. We use the known
+% feature positions only for scoring.
 As the full-scan reconstructions show, thickness anomalies can extend beyond the physical
 dimensions of the features. To avoid counting these extensions as separate false calls,
-we exclude a region of radius \SI{20}{mm} around each feature from the background
-(dashed circles in Fig.~\ref{fig:fullscans}). We count a connected region above threshold
-as a false call only if it lies entirely outside all five circles. We use the known
-feature positions only for scoring.
+we exclude the immediate surroundings of each feature when defining the background
+(Appendix~\ref{app:figures}).
 
 
 % At a fixed false-indication rate, the same fraction of background cells exceeds the detection threshold in each reconstruction. These cells may, however, form a single region or several distinct regions requiring separate inspections \citep{rohling1983radar}. We therefore also count individual false calls at a fixed anomaly threshold \citep{astm2023e1316}. Table X summarises the scoring metrics.
