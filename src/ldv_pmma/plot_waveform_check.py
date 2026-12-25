@@ -38,6 +38,10 @@ REPO = Path(__file__).resolve().parents[2]
 W = REPO / "ldv_pmma_results" / "waveform_check"
 OUT = REPO / "reports" / "2026-11_mssp_paper" / "figures"
 PREP = REPO / "ldv_work" / "prepared"
+# mode labels on the traces: shot delay and A0 group velocity as in assess_scatter.py; S0 at the plate velocity
+# 2 vs sqrt(1 - vs^2/vp^2) of 10 mm PMMA (geometry.py: vp 2730, vs 1340 m/s), S0 being nearly non-dispersive at 40 kHz
+T_SHOT, C_A0 = 508.0, 1336.0
+C_S0 = 2 * 1340.0 * np.sqrt(1 - (1340.0 / 2730.0) ** 2)
 
 
 def main():
@@ -52,7 +56,7 @@ def main():
     gs = fig.add_gridspec(2, 4, width_ratios=[1, 1, 1, 1.25], hspace=0.42, wspace=0.12, left=0.04, right=0.99, top=0.9, bottom=0.09)
     rows = [("pristine", [("data", "LDV data"), ("mindlin", "Mindlin"), ("salvus", "Salvus 3-D")], "pristine",
              [("centre", (0.0, 0.0))]),
-            ("defect", [("data", "LDV data"), ("mindlin_asbuilt", "Mindlin, as built"), ("salvus", "Salvus 3-D, as built")],
+            ("defect", [("data", "LDV data"), ("mindlin_asbuilt", "Mindlin, with features"), ("salvus", "Salvus 3-D, with features")],
              "scatter", [("behind D3", "D3", (0.0, 22.0)), ("beside M1", "M1", (0.0, 20.0))])]
     for r, (scan, cols, gkey, pts) in enumerate(rows):
         R, t = d[f"{scan}_R"], d[f"{scan}_t"] * 1e6
@@ -72,13 +76,13 @@ def main():
                 x, y = g["x"] - O[0], g["y"] - O[1]
                 p = Circle((x, y), g["diameter_mm"] / 2) if n.startswith("D") else Rectangle((x - 5, y - 5), 10, 10)
                 p.set(fill=False, ec="#d9534f" if False else INK, lw=0.6); ax.add_patch(p)
-            mk = "" if key == "data" else f", misfit {M[f'{scan}/{key}']['total']:.3f}"
-            ax.set_title(f"{lab}{mk}", fontsize=8.5, loc="left")
+            # misfit values removed from the titles (24 Dec); they are in misfits.json
+            ax.set_title(lab, fontsize=8.5, loc="left")
             ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
             for s in ax.spines.values():
                 s.set_visible(False)
             if c == 0:
-                ax.text(-0.06, 0.5, "pristine plate" if r == 0 else "defect plate", transform=ax.transAxes, rotation=90,
+                ax.text(-0.06, 0.5, "intact plate" if r == 0 else "defect plate", transform=ax.transAxes, rotation=90,
                         ha="center", va="center", fontsize=9)
             for lab_i, p in zip("abc", pts):
                 ref = (0.0, 0.0) if len(p) == 2 else (defs[p[1]]["x"] - O[0], defs[p[1]]["y"] - O[1])
@@ -97,7 +101,14 @@ def main():
             ax.plot(t, d[f"{scan}_data_ex1"][:, j] / sc, color=DATA, lw=1.4, label="LDV")
             ax.plot(t, d[f"{scan}_{cols[1][0]}_ex1"][:, j] / sc, color=MODEL_A, lw=1.0, ls="--", label="Mindlin")
             ax.plot(t, d[f"{scan}_salvus_ex1"][:, j] / sc, color=MODEL_B, lw=1.0, label="Salvus 3-D")
-            ax.axvline(t[it], color=MUTED, lw=0.6, ls=":")
+            # snapshot-time line removed (24 Dec)
+            # wave-mode labels at the expected arrivals from S1 (shot delay, A0 group / S0 plate velocity)
+            src = geo[gkey]["sources"]["S1"]
+            rs = np.hypot(R[j, 0] - src["x"], R[j, 1] - src["y"]) * 1e-3
+            for mode, v in (("S$_0$", C_S0), ("A$_0$", C_A0)):
+                ax.text(T_SHOT + rs / v * 1e6, 1.12, mode, fontsize=7.5, color=INK, ha="center", va="bottom",
+                        bbox=dict(fc="white", ec="none", pad=0.8), zorder=5)
+            ax.set_ylim(top=1.4)
             ax.set_yticks([]); ax.set_xlim(t[0], t[-1])
             ax.text(0.01, 0.95, (f"({'abc'[i]}) " if len(pts) > 1 else "") + p[0], transform=ax.transAxes, fontsize=7.5, va="top")
             if i < len(pts) - 1:

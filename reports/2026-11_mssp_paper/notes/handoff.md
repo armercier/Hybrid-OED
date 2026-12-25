@@ -48,6 +48,9 @@ exploratory; say so. Background for that rule in practice: a scan of a defect-fr
 
 ## Figures (main text, Figs. 1-9)
 
+After the section-by-section edit, remind Arno to review all figure captions. Shorten them and trim
+results or explanations repeated in the main text, while retaining the details needed to read each figure.
+
 | Fig. | section | file | script (on eegdevtest) |
 |---|---|---|---|
 | 1 | 2 | F1_loop | scripts/recolor_schematic.py |
