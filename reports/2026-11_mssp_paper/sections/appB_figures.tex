@@ -22,7 +22,7 @@ D4 & 1.8 & 4.0 & 3.8 & 4.4 & 4.5 \\
 \begin{table}[!htbp]\centering
 \caption{Reconstructed depth of the holes: minimum remaining thickness within \SI{8}{mm} of each as-built hole centre in
 the reconstructed thickness map, in mm. Full scan: one map per set of source configurations. Strategies: median
-(minimum--maximum) over the nine runs of Figs.~\ref{fig:funnel} and~\ref{fig:precision} (three start layouts and three
+(minimum--maximum) over the nine runs of Figs.~\ref{fig:funnel} and~\ref{fig:precision} (three initial layouts and three
 sets of source configurations). A value of \SI{10}{mm} means no thinning. D3 is a through-hole; the lower bound of the
 thickness parameterisation is $h_{\min}=\SI{1}{mm}$.}
 \label{tab:depth}
@@ -57,11 +57,11 @@ We also counted individual background cells with $a>\SI{1}{mm}$ (Table~\ref{tab:
 In scenario~(iii), the adaptive and static layouts give similar mean numbers of
 false calls. The pre-planned layouts give fewer false calls and fewer background
 cells exceeding \SI{1}{mm} on average than either of the other layouts.
-\begin{notes}
-\item Receiver trajectories with one or two source configurations (companions of Fig.~\ref{fig:paths}), specimen drawing (setup photo now in Fig.~\ref{fig:specimen}c).
-\item Removed from the paper 25 Nov (files kept in figures/): the 13 gradient/random pairs (F8\_pairs), and the fixed-budget figures F8b (matched budget), F8c (detection curves), F8d (fixed rate); their content is in Figs.~\ref{fig:funnel} and \ref{fig:slopes}.
-\item Replaced 29 Nov by the bar figures: the gain plots F10a (forest, 1\,\% rule) and F10c (gains in precision, recall, false indications, RMS); files kept.
-\end{notes}
+% \begin{notes}
+% \item Receiver trajectories with one or two source configurations (companions of Fig.~\ref{fig:paths}), specimen drawing (setup photo now in Fig.~\ref{fig:specimen}c).
+% \item Removed from the paper 25 Nov (files kept in figures/): the 13 gradient/random pairs (F8\_pairs), and the fixed-budget figures F8b (matched budget), F8c (detection curves), F8d (fixed rate); their content is in Figs.~\ref{fig:funnel} and \ref{fig:slopes}.
+% \item Replaced 29 Nov by the bar figures: the gain plots F10a (forest, 1\,\% rule) and F10c (gains in precision, recall, false indications, RMS); files kept.
+% \end{notes}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\linewidth]{F9_paths_a2_x48c.pdf}
@@ -90,17 +90,17 @@ the scan centre O. The cross-section shows which face carries each feature.}\lab
 \caption{\textbf{Paired comparisons of feature detection.} Lines connect runs with the same
 initial layout and source configurations. Small vertical offsets separate overlapping
 lines. Compared with Fig.~\ref{fig:funnel}, the comparisons include clustered initial
-layouts in (i) and additional perturbed grids in (ii) and (iii).}\label{fig:slopes}
+layouts in (i) and additional jittered grids in (ii) and (iii).}\label{fig:slopes}
 \end{figure}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Paired gains behind Figs.~\ref{fig:funnel} and~\ref{fig:precision}}: mean difference over the nine same-start pairs, oriented so that positive favours the designed strategy (fewer false calls, smaller RMS to the full scan); in brackets, pairs better/same/worse. Fixed 2\,mm rule and descriptive sign tests: Tables~\ref{tab:funnel} and~\ref{tab:precision} (Appendix~\ref{app:figures}).}\label{tab:precision-main}
+\caption{\textbf{Paired gains behind Figs.~\ref{fig:funnel} and~\ref{fig:precision}}: mean difference over the nine pairs with matching initial layouts, oriented so that positive favours the designed strategy (fewer false calls, smaller RMS to the full scan); in brackets, pairs better/same/worse. Fixed 2\,mm anomaly threshold and descriptive sign tests: Tables~\ref{tab:funnel} and~\ref{tab:precision} (Appendix~\ref{app:figures}).}\label{tab:precision-main}
 \setlength{\tabcolsep}{3pt}\footnotesize
 \input{tables/T_precision_main}
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Numbers behind Fig.~\ref{fig:funnel}}, for the 1\,\% false-indication rate and the fixed 2\,mm threshold (Sec.~\ref{sec:scoring}). $n$: pairs (designed run and baseline run from the same start layout and set of source configurations); baselines: static $|$ one-pass for (i) and (ii), static $|$ staged for (iii). Gain: mean paired difference in features found (of 5). All 5 found: maps finding all five features, designed vs baseline. Pairs: better/same/worse. $p$: one-sided sign test on the pairs (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:funnel}
+\caption{\textbf{Numbers behind Fig.~\ref{fig:funnel}}, for the 1\,\% false-indication rate and the fixed 2\,mm anomaly threshold (Sec.~\ref{sec:scoring}). $n$: pairs (designed run and baseline run from the same initial layout and set of source configurations); baselines: static $|$ one-pass for (i) and (ii), static $|$ staged for (iii). Gain: mean paired difference in features detected (of 5). All 5 detected: maps with all five features detected, designed vs baseline. Pairs: better/same/worse. $p$: one-sided sign test on the pairs (ties dropped), descriptive, no correction for multiple comparisons.}\label{tab:funnel}
 \setlength{\tabcolsep}{4pt}
 \input{tables/T_funnel}
 \end{table}
@@ -112,18 +112,18 @@ layouts in (i) and additional perturbed grids in (ii) and (iii).}\label{fig:slop
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Head-to-head comparisons} between strategies (questions in Section~\ref{sec:intro}), pairs from the same start layout and set of source configurations. Well-spread starts: one regular and two jittered layouts; clustered starts: three random layouts (scenario (i) only). Diff.: mean paired difference in features found (of 5); pairs: better/same/worse; $p$: two-sided sign test (ties dropped), descriptive.}\label{tab:headtohead}
-\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Head-to-head comparisons} between strategies (questions in Section~\ref{sec:intro}), pairs from the same initial layout and set of source configurations. Well-spread initial layouts: one regular and two jittered layouts; clustered initial layouts: three random layouts (scenario (i) only). Diff.: mean paired difference in features detected (of 5); pairs: better/same/worse; $p$: two-sided sign test (ties dropped), descriptive.}\label{tab:headtohead}
+\setlength{\tabcolsep}{4pt}\footnotesize
 \input{tables/T_headtohead}
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Getting out of a bad start, full table} (1\,\% false-indication rate). Found: mean features found (of 5); all 5 found: maps finding all five features; pairs: adaptive vs random moves, better/same/worse, one-sided sign test. Otherwise as Table~\ref{tab:badstart}.}\label{tab:badstart-full}
+\caption{\textbf{Effect of the initial receiver layout in scenario~(i) at a 1\,\% false-indication rate.} We report the mean number of features detected and the fraction of maps in which all five are detected. The last row compares adaptive and random moves as in Table~\ref{tab:badstart}, with a one-sided sign test.}\label{tab:badstart-full}
 \input{tables/T_badstart_full}
 \end{table}
 
 \begin{table}[!htbp]\centering\small
-\caption{\textbf{Getting out of a bad start, fixed 2\,mm threshold} (Sec.~\ref{sec:scoring}); otherwise as Table~\ref{tab:badstart-full}.}\label{tab:badstart-2mm}
+\caption{\textbf{Effect of the initial receiver layout in scenario~(i) at a fixed anomaly threshold of 2\,mm} (Sec.~\ref{sec:scoring}); otherwise as Table~\ref{tab:badstart-full}.}\label{tab:badstart-2mm}
 \input{tables/T_badstart_2mm}
 \end{table}
 
@@ -151,7 +151,7 @@ The columns follow Table~\ref{tab:funnel}.}\label{tab:visited}
 
 \begin{table}[!htbp]\centering\small
 % \caption{\textbf{All runs} behind Fig.~\ref{fig:funnel} and Table~\ref{tab:visited}, including the clustered start layouts. Baselines pooled over all static 30-point layouts using the same set of source configurations ((i), (ii)), static $|$ staged (iii) and a jittered static layout of the same size (iv). $n$: designed/baseline runs. Gain: mean over designed runs of features found minus the baseline mean for the same set of source configurations. All five: designed runs finding all five features vs baseline runs. $p$: one-sided Mann--Whitney test on values centred on the baseline mean of each set of source configurations. Paired: designed vs the baseline from the same start layout, better/same/worse (--: none).}\label{tab:funnel-all}
-\caption{\textbf{All runs} behind Fig.~\ref{fig:funnel} and Table~\ref{tab:visited}, including the clustered start layouts. Baselines pooled over all static 30-point layouts using the same set of source configurations ((i), (ii)), static $|$ staged (iii) and a jittered grid of comparable size for the supplementary comparison. $n$: designed/baseline runs. Gain: mean over designed runs of features found minus the baseline mean for the same set of source configurations. All five: designed runs finding all five features vs baseline runs. $p$: one-sided Mann--Whitney test on values centred on the baseline mean of each set of source configurations. Paired: designed vs the baseline from the same start layout, better/same/worse (--: none).}\label{tab:funnel-all}
+\caption{\textbf{All runs} behind Fig.~\ref{fig:funnel} and Table~\ref{tab:visited}, including the clustered initial layouts. Baselines pooled over all static 30-point layouts using the same set of source configurations ((i), (ii)), static $|$ staged (iii) and a jittered grid of comparable size for the supplementary comparison. $n$: designed/baseline runs. Gain: mean over designed runs of features detected minus the baseline mean for the same set of source configurations. All five: designed runs detecting all five features vs baseline runs. $p$: one-sided Mann--Whitney test on values centred on the baseline mean of each set of source configurations. Paired: designed vs the baseline from the same initial layout, better/same/worse (--: none).}\label{tab:funnel-all}
 \setlength{\tabcolsep}{4pt}
 \input{tables/T_funnel_all}
 \end{table}

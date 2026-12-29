@@ -82,12 +82,19 @@ with the full-scan thickness map (Fig.~\ref{fig:funnel}b,c).
 % When we restrict the acquisition to 30 scan points, the differences in precision
 % between the strategies are smaller. In scenario~(iii), adaptive placement gives
 % the highest mean recall, while pre-planning gives the highest mean precision.
-Finally, we compare the strategies at a common anomaly threshold of \SI{2}{mm}
-(Fig.~\ref{fig:precision}). Adaptive placement gives higher mean recall than static
-placement in all three scenarios. In scenario~(i), adaptive and random moves give
-similar recall, but adaptive moves give higher precision. With 30 scan points,
-the differences in precision are smaller. In scenario~(iii), adaptive placement
-gives the highest mean recall, while pre-planning gives the highest mean precision.
+% Finally, we compare the strategies at a common anomaly threshold of \SI{2}{mm}
+% (Fig.~\ref{fig:precision}). Adaptive placement gives higher mean recall than static
+% placement in all three scenarios. In scenario~(i), adaptive and random moves give
+% similar recall, but adaptive moves give higher precision. With 30 scan points,
+% the differences in precision are smaller. In scenario~(iii), adaptive placement
+% gives the highest mean recall, while pre-planning gives the highest mean precision.
+At a common anomaly threshold of \SI{2}{mm}, adaptive placement gives higher mean
+recall than static placement in all three scenarios (Fig.~\ref{fig:precision}).
+The improvement in precision is most pronounced in scenario~(i), where adaptive
+and random moves give similar recall but adaptive moves produce fewer false calls.
+With only 30 scan points, the differences in precision between strategies are smaller.
+In scenario~(iii), adaptive placement gives the highest mean recall and pre-planning
+the highest mean precision.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F10d_bars_pr.pdf}

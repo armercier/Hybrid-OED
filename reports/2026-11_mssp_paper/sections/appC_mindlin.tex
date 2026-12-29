@@ -95,9 +95,9 @@ interpolated bilinearly onto the 1\,mm grid; outside the scan area $h=10$\,mm. T
 gradients with respect to $m$ (inversion) and to the receiver positions (design) are obtained by automatic
 differentiation, with checkpointing of the time loop (Sec.~\ref{sec:method}).
 
-\paragraph{Representation of the through-hole.} Figure~\ref{fig:d3-models} compares how the two forward models
+\paragraph{Representation of the through-hole.} Figure~\ref{fig:d3-models} compares how the two solvers
 represent the through-hole D3. In the Salvus mesh, the plate elements whose centroids lie inside the hole are removed
-through the full thickness, which leaves a stepped void on the 2\,mm element grid. The Mindlin plate model cannot
+through the full thickness, which leaves a stepped void on the 2\,mm element grid. The Mindlin solver cannot
 represent a void. In the as-built model, D3 is a patch at the lower thickness limit $h_{\min}=1$\,mm, set on the
 3\,mm parameter grid and interpolated onto the 1\,mm grid, so its edges are ramps rather than free edges. The
 reconstructed thickness map shows a wider and shallower low-thickness region, with a minimum of 2.5\,mm. Six scan
@@ -106,8 +106,8 @@ The Salvus model has no receivers at these points.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{FS_d3_models.pdf}
-\caption{\textbf{Through-hole D3 in the two forward models}, within 14\,mm of its planned centre. (a) Salvus mesh,
-top layer: white, plate elements; black, removed elements. (b) Mindlin plate model with the as-built features and
+\caption{\textbf{Representation of through-hole D3 in the two solvers}, within 14\,mm of its planned centre. (a) Salvus mesh,
+top layer: white, plate elements; black, removed elements. (b) as-built thickness map used by the Mindlin solver and
 (c) reconstructed thickness map from the full scan, both on the 1\,mm grid. (d) Thickness along $x$ through the
 planned centre; the shaded band marks the hole. Red circle: 10\,mm hole at its planned position; dashed circle:
 6\,mm zone without Salvus receivers; open circles and crosses: scan points used in the inversion and excluded as

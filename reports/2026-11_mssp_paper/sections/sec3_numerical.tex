@@ -48,7 +48,7 @@ illumination. The waveform misfit objective favours layouts that give a closer f
 after 20 FWI updates. In this nonlinear, ill-posed inverse problem, different wave-speed models can explain
 the same data to a similar degree, so a closer waveform fit can still yield a less accurate reconstruction.
 
-These MSE reductions come at the cost of updating the receiver positions. Figure~\ref{fig:numerical}(g)
+These MSE reductions provided by the adaptive strategies come at the cost of updating the receiver positions. Figure~\ref{fig:numerical}(g)
 compares them with the total runtime on one GPU, including JAX compilation. Illumination is the fastest of the three adaptive strategies on average, taking about 37\,s compared
 with 41\,s for the oracle and 43\,s for waveform misfit. The static layout takes about 10\,s. Although the three adaptive strategies have similar runtimes, they differ more substantially in their memory requirements. Both the waveform misfit and the oracle objectives require differentiation through the FWI updates, so memory consumption can increase with the number of updates per design round. Illumination avoids this additional differentiation and requires only 2.4\,GiB of peak GPU memory in our numerical study, compared with 5.9\,GiB for waveform misfit.
 

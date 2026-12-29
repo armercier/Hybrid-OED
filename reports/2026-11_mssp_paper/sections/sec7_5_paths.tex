@@ -28,20 +28,28 @@
 % path lengths, the median displacement from the initial position is \SI{26}{mm} for
 % adaptive moves and \SI{13}{mm} for random moves. Planning the moves before acquisition
 % gives similar detection results to adaptive placement.
+% Figure~\ref{fig:paths} illustrates these differences for one initial receiver
+% layout. In this example, we detect four of the five features with the static
+% layout and all five with either random or adaptive moves. The reconstruction
+% obtained with random moves also shows a pronounced thickness anomaly away from
+% the known features (Fig.~\ref{fig:paths}c).
+%
+% The adaptive trajectories are nearly straight, whereas the random moves frequently
+% change direction. Despite comparable path lengths, the median displacement from
+% the initial receiver position is \SI{26}{mm} for adaptive moves and \SI{13}{mm}
+% for random moves.
+% Figure~\ref{fig:paths} illustrates these differences for one initial receiver
+% layout. In this example, we detect four of the five features with the static
+% layout and all five with either random or adaptive moves. However, the reconstruction
 With random or pre-planned moves, we detect a similar number of features on average
 as with adaptive moves. Random moves, however, give more false calls
-(Fig.~\ref{fig:funnel}b).
-
-Figure~\ref{fig:paths} illustrates these differences for one initial receiver
-layout. In this example, we detect four of the five features with the static
-layout and all five with either random or adaptive moves. The reconstruction
+(Fig.~\ref{fig:funnel}b). This is illustrated in Fig.~\ref{fig:paths}, where we detect
+four of the five features with the static layout and all five with either random
+or adaptive moves. The reconstruction
 obtained with random moves also shows a pronounced thickness anomaly away from
-the known features (Fig.~\ref{fig:paths}c).
-
-The adaptive trajectories are nearly straight, whereas the random moves frequently
-change direction. Despite comparable path lengths, the median displacement from
-the initial receiver position is \SI{26}{mm} for adaptive moves and \SI{13}{mm}
-for random moves.
+the known features (Fig.~\ref{fig:paths}c). The adaptive trajectories are nearly
+straight, whereas random moves frequently change direction, resulting in smaller
+net displacements despite comparable path lengths (Appendix~\ref{app:protocols}).
 
 % \begin{notes}
 % \item Three sentences (review 3 Dec): designed receivers move in straight lines towards poorly illuminated regions, while random moves wander (median cosine between consecutive moves 0.89 vs 0.00; net displacement 26 vs 13\,mm over the same path length; Fig.~\ref{fig:paths}). They are not drawn to the unmodelled cube (5\,\% of positions within 30\,mm of M1, as for the scan as a whole). Examples with one or two source configurationss: Figs.~\ref{fig:paths-2} and~\ref{fig:paths-1} (Appendix~\ref{app:figures}).

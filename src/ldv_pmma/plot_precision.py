@@ -95,7 +95,7 @@ def write_table(st, idx):
     M = [r"\begin{tabular}{@{}l ccc cc@{}}", r"\toprule",
          r" & \multicolumn{3}{c}{Fig.~\ref{fig:funnel}} & \multicolumn{2}{c}{Fig.~\ref{fig:precision}}\\",
          r"\cmidrule(lr){2-4}\cmidrule(l){5-6}",
-         r"comparison & found (1\,\%) & fewer false calls & RMS reduction (mm) & recall (of 5) & precision\\", r"\midrule"]
+         r"comparison & detected (1\,\%) & fewer false calls & RMS reduction (mm) & recall (of 5) & precision\\", r"\midrule"]
     for i in idx:
         s = st[i]
         if COMP[i][1] and len(L) > 6:

@@ -150,7 +150,7 @@ def table(rows, st):
     f = lambda x: f"{x:+.2f}".replace("-", "$-$")
     fp = lambda x: "$<$0.001" if x < 0.001 else f"{x:.3f}" if x < 0.01 else f"{x:.2f}"
     L = [r"\begin{tabular}{@{}lr rrrr rrrr@{}}", r"\toprule",
-         r" & & \multicolumn{4}{c}{1\,\% false-indication rate} & \multicolumn{4}{c}{fixed 2\,mm amplitude}\\",
+         r" & & \multicolumn{4}{c}{1\,\% false-indication rate} & \multicolumn{4}{c}{2\,mm anomaly threshold}\\",
          r"\cmidrule(lr){3-6}\cmidrule(l){7-10}",
          r"comparison & $n$ & gain & all five & $p$ & paired & gain & all five & $p$ & paired\\", r"\midrule"]
     for (lab, case, col, des, base), s, short in zip(rows, st, SHORT):
@@ -212,9 +212,9 @@ def btable(st, idx, fname, head=r"1\,\% false-indication rate (Fig.~\ref{fig:fun
     f = lambda x: f"{x:+.2f}".replace("-", "$-$")
     fp = lambda x: "$<$0.001" if x < 0.001 else f"{x:.3f}" if x < 0.01 else f"{x:.2f}"
     L = [r"\begin{tabular}{@{}lr rrrr rrrr@{}}", r"\toprule",
-         r" & & \multicolumn{4}{c}{" + head + r"} & \multicolumn{4}{c}{fixed 2\,mm amplitude}\\",
+         r" & & \multicolumn{4}{c}{" + head + r"} & \multicolumn{4}{c}{2\,mm anomaly threshold}\\",
          r"\cmidrule(lr){3-6}\cmidrule(l){7-10}",
-         r"comparison & $n$ & gain & all 5 found & pairs & $p$ & gain & all 5 found & pairs & $p$\\", r"\midrule"]
+         r"comparison & $n$ & gain & all 5 detected & pairs & $p$ & gain & all 5 detected & pairs & $p$\\", r"\midrule"]
     for i in idx:
         case, s, short = COMP[i][1], st[i], SHORT[i]
         if case and len(L) > 6:
@@ -298,9 +298,9 @@ def badstart(cache, geo, O):
                           for s in starts for k in SHOTS if all(done(t) for t in (ST_MV[k].format(s=s), f"{MVP[k][0]}_{s}", f"{MVP[k][1]}_{s}"))])
             cols.append(A)
         L = [r"\begin{tabular}{@{}l rr rr@{}}", r"\toprule",
-             r" & \multicolumn{2}{c}{" + groups[0][0] + r" starts ($n=" + str(len(cols[0])) + r"$)} & \multicolumn{2}{c}{"
-             + groups[1][0] + r" starts ($n=" + str(len(cols[1])) + r"$)}\\",
-             r"\cmidrule(lr){2-3}\cmidrule(l){4-5}", r" & found & all 5 found & found & all 5 found\\", r"\midrule"]
+             r" & \multicolumn{2}{c}{" + groups[0][0] + r" initial layouts ($n=" + str(len(cols[0])) + r"$)} & \multicolumn{2}{c}{"
+             + groups[1][0] + r" initial layouts ($n=" + str(len(cols[1])) + r"$)}\\",
+             r"\cmidrule(lr){2-3}\cmidrule(l){4-5}", r" & detected & all 5 detected & detected & all 5 detected\\", r"\midrule"]
         for j, nm in enumerate(names):
             cells = [nm]
             for A in cols:
@@ -318,15 +318,16 @@ def badstart(cache, geo, O):
         if r == 0:                                         # main text: all-5 counts only; designed moves from random starts bold
             B = lambda txt, on: r"\textbf{" + txt + "}" if on else txt
             M = [r"\begin{tabular}{@{}l cc@{}}", r"\toprule",
-                 r"all 5 features found & well-spread starts (of " + str(len(cols[0])) + r") & clustered starts (of " + str(len(cols[1])) + r")\\",
+                 r" & \shortstack{Well-spread initial layouts\\($n=" + str(len(cols[0])) + r"$)}"
+                 r" & \shortstack{Clustered initial layouts\\($n=" + str(len(cols[1])) + r"$)}\\",
                  r"\midrule"]
-            for j, nm in enumerate(names):
+            for j, nm in enumerate(("Static layout", "Adaptive moves", "Random moves", "Pre-planned moves")):
                 cells = [nm]
                 for c, A in enumerate(cols):
                     v = A[:, j]; m = ~np.isnan(v)
                     cells.append(B(str(int((v[m] == 5).sum())), c == 1 and j in (1, 3)))
                 M.append(" & ".join(cells) + r"\\")
-            cells = ["adaptive vs random, pairs"]                 # main text: no p-value (29 Nov reporting rule)
+            cells = ["Adaptive vs random moves"]                 # main text: no p-value (29 Nov reporting rule)
             for c, A in enumerate(cols):
                 g = A[:, 1] - A[:, 2]; nb, nw = int((g > 0).sum()), int((g < 0).sum())
                 cells.append(B(f"{nb}/{len(g) - nb - nw}/{nw}", c == 1))
@@ -343,17 +344,17 @@ def headtohead(cache, geo, O):
     ri = lambda k, s: f"ri_{ada(k, s)}"
     rows = [("Q1", "adaptive points: one-pass vs staged", ri, ada, E3),          # three questions since 29 Nov
             ("Q1", "adaptive moves vs adaptive points, one-pass", mv(0), ri, E3),
-            ("Q2", "adaptive vs random moves, well-spread starts", mv(0), mv(1), E3),
-            ("Q2", "adaptive vs random moves, clustered starts", mv(0), mv(1), RS),
-            ("Q2", "pre-planned vs random moves, well-spread starts", mv(2), mv(1), E3),
-            ("Q2", "pre-planned vs random moves, clustered starts", mv(2), mv(1), RS),
-            ("Q2", "adaptive vs pre-planned moves, well-spread starts", mv(0), mv(2), E3),
-            ("Q2", "adaptive vs pre-planned moves, clustered starts", mv(0), mv(2), RS),
+            ("Q2", "adaptive vs random moves, well-spread layouts", mv(0), mv(1), E3),
+            ("Q2", "adaptive vs random moves, clustered layouts", mv(0), mv(1), RS),
+            ("Q2", "pre-planned vs random moves, well-spread layouts", mv(2), mv(1), E3),
+            ("Q2", "pre-planned vs random moves, clustered layouts", mv(2), mv(1), RS),
+            ("Q2", "adaptive vs pre-planned moves, well-spread layouts", mv(0), mv(2), E3),
+            ("Q2", "adaptive vs pre-planned moves, clustered layouts", mv(0), mv(2), RS),
             ("Q2", "adaptive vs pre-planned points, one-pass", ri, lambda k, s: SIMT[k][s], E3),
             ("Q2", "adaptive vs pre-planned points, staged", ada, lambda k, s: f"pp{k}_{s}", E3)]
     f = lambda x: f"{x:+.2f}".replace("-", "$-$")
     L = [r"\begin{tabular}{@{}llr rrr rrr@{}}", r"\toprule",
-         r" & & & \multicolumn{3}{c}{1\,\% false-indication rate} & \multicolumn{3}{c}{fixed 2\,mm amplitude}\\",
+         r" & & & \multicolumn{3}{c}{1\,\% false-indication rate} & \multicolumn{3}{c}{2\,mm anomaly threshold}\\",
          r"\cmidrule(lr){4-6}\cmidrule(l){7-9}",
          r" & comparison & $n$ & diff. & pairs & $p$ & diff. & pairs & $p$\\", r"\midrule"]
     last = None

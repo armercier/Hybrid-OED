@@ -40,10 +40,10 @@ workflow. In a numerical study, stochastic illumination provides a computational
 design criterion, reducing the reconstruction error by nearly as much as an objective based on the
 true model. We apply the workflow to experimental LDV measurements on a polymethyl methacrylate plate
 containing five features. Sampling the inspected area at five points per wavelength would require
-approximately 2400 scan points. We investigate how effectively these features can be detected
-using layouts of only 30 receivers and a fixed FWI computational budget. Adaptive placement
+approximately 2400 scan points. By replaying a dense LDV scan, we investigate how adaptive receiver
+placement improves feature detection under increasingly restrictive acquisition and inversion budgets. Adaptive placement
 improves feature detection on average in all acquisition scenarios, with the largest improvements
-occurring when the initial receiver positions are clustered. With a fixed budget of 30 scan points
+occurring when the initial receiver positions are poorly distributed. With a fixed budget of 30 scan points
 and 100 FWI updates, adaptive placement increases the average fraction of detected features from
 71\% to 78\% at a false-indication rate of 1\%. These results highlight the potential of adaptive
 receiver placement for inspections with limited acquisition time.

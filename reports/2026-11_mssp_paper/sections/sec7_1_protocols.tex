@@ -48,6 +48,10 @@ in Section~\ref{sec:experiment}. All strategies start from a layout of 30 receiv
 positions. Measuring 30 points takes about \SI{2}{min} per source configuration,
 roughly two orders of magnitude less time than the dense scan acquired for the replay.
 
+In the first scenario, we limit the number of receivers available in each acquisition
+round. In the second and third scenarios, we limit the total number of scan points
+available for the entire inspection.
+
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{F11_strategies.pdf}
 % \caption{\textbf{Operational scenarios.} Examples of (a) a moving array and (b) acquisition in
@@ -101,7 +105,7 @@ we update the thickness map using all recordings acquired so far. The illuminati
 computed from this map guides the placement of the next batch.
 
 This staged inversion takes 100 FWI updates. To compare the two layouts with all
-30 scan points available from the start, we then invert each layout in one pass
+30 scan points available from the start, we then additionally invert each layout in one pass
 using 100 updates. Only the adaptive layout requires the preceding staged inversion.
 
 \paragraph{Scenario (iii). Fixed acquisition and inversion budgets.}
@@ -117,9 +121,14 @@ using 100 updates. Only the adaptive layout requires the preceding staged invers
 % receiver positions designed before acquisition using the background calibrated on the full
 % scan. This gives the pre-planned design access to calibration data that may be unavailable
 % in practice.
-We retain the adaptive thickness map obtained before the additional one-pass inversion
-in scenario~(ii). For the static layout, we now use the same staged inversion with
-three batches of ten. Both strategies therefore use 30 scan points and 100 FWI updates.
+% We retain the adaptive thickness map obtained before the additional one-pass inversion
+% in scenario~(ii). For the static layout, we now use the same staged inversion with
+% three batches of ten. Both strategies therefore use 30 scan points and 100 FWI updates.
+In addition to limiting the acquisition to 30 scan points, we now restrict the
+inversion to 100 FWI updates. We therefore omit the additional one-pass inversion
+of scenario~(ii) and use the thickness map obtained at the end of the staged
+inversion. For the static layout, we apply the same staged inversion using three
+batches of ten scan points.
 
 % To isolate the effect of the direction of movement (Q2), we repeat scenario~(i) with
 % random moves of the same lengths. In scenarios~(ii) and~(iii), each batch
